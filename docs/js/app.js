@@ -25,6 +25,7 @@ function simbolo({ geometria, cor }) {
     poligono: `<path d="M3 6 11 2l15 3-2 11-13 2z" fill="${cor}55" stroke="${cor}" stroke-width="2" stroke-linejoin="round"/>`,
     linha: `<path d="M2 15c6 0 6-9 12-9s6 7 14 2" fill="none" stroke="${cor}" stroke-width="2.5" stroke-linecap="round"/>`,
     ponto: `<g fill="${cor}"><circle cx="8" cy="7" r="3"/><circle cx="20" cy="6" r="3"/><circle cx="14" cy="15" r="3"/></g>`,
+    imagem: `<g fill="${cor}"><path d="M4 2h22v16H4z" opacity=".3"/><path d="M4 2h7v5H4zM18 2h8v5h-8zM11 7h7v6h-7zM4 13h7v5H4zM18 13h8v5h-8z"/></g>`,
   }[geometria];
   const s = el('span');
   s.innerHTML = `<svg class="simbolo" viewBox="0 0 30 20" aria-hidden="true">${forma}</svg>`;
@@ -77,7 +78,9 @@ const EXPLICA = {
   arquivo: () => `Há um arquivo próprio para ${estado.uf.nome}.${estado.municipio ? ' O órgão não separa por município.' : ''}`,
   retangulo: () => `O arquivo virá com tudo o que toca o retângulo tracejado em volta de ${nomeRecorte()}. Para o limite exato, recorte no QGIS com a camada de municípios.`,
   inteiro: () => 'O órgão só publica o arquivo completo. Recorte no QGIS depois de baixar.',
-  portal: () => 'O download é feito no site do órgão.',
+  portal: (c) => (c.geometria === 'imagem'
+    ? `É uma imagem (GeoTIFF), que o QGIS abre como camada raster. Na plataforma, escolha ${estado.uf ? nomeRecorte() : 'o estado ou município'} e o ano e clique em Download.`
+    : 'O download é feito no site do órgão.'),
   estado: () => `Esta camada só cobre um estado (${estado.uf.nome}) e virá inteira.`,
   fora: (c) => `Esta camada só existe para ${nomeUF(c.estado)}. Não há dados dela em ${estado.uf.nome}.`,
 };
@@ -134,7 +137,10 @@ const num = (n) => n.toLocaleString('pt-BR');
 async function preencherLinks(c, caixa, nota, resumido) {
   const mostrar = (lista) => caixa.replaceChildren(...lista.map((d, i) =>
     link(d.url, i || d.rotulo.startsWith('Parte') ? d.rotulo : `Baixar ${d.rotulo}`, !i && c.ogc && !resumido ? 'primario' : '')));
-  if (c.portal) return caixa.replaceChildren(link(c.pagina, 'Abrir o site do órgão', resumido ? '' : 'primario'));
+  if (c.portal) {
+    const acessos = c.acessos ?? [{ rotulo: 'Abrir o site do órgão', url: c.pagina }];
+    return caixa.replaceChildren(...acessos.map((a, i) => link(a.url, a.rotulo, i || resumido ? '' : 'primario')));
+  }
   const enxugar = (lista) => (resumido && c.ogc && !lista[0].rotulo.startsWith('Parte') ? lista.slice(0, 1) : lista);
   if (!c.ogc?.limite) return mostrar(enxugar(downloads(c, recorte())));
 
@@ -169,8 +175,8 @@ function desenharDetalhe() {
   if (!c) return;
   const f = cat.fontes[c.fonte];
   const linhas = [
-    ['Fonte', link(c.pagina, f.nome)], ['Escala', c.escala], ['Versão', c.ano],
-    ['Formato', c.ogc ? 'Shapefile, GeoJSON, KML ou CSV' : c.portal ? null : c.formato ?? 'Shapefile'], ['Situação', situacao(c)],
+    ['Fonte', link(c.pagina, f.nome)], ['Escala', c.escala], ['Resolução', c.resolucao], ['Versão', c.ano],
+    ['Formato', c.ogc ? 'Shapefile, GeoJSON, KML ou CSV' : c.formato ?? (c.portal ? null : 'Shapefile')], ['Situação', situacao(c)],
   ].filter(([, v]) => v);
   const explica = c.ogc?.limite && !estado.uf ? '' : EXPLICA[modoRecorte(c, recorte())](c);
   const caixa = el('div', { className: 'baixar' });

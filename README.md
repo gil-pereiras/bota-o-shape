@@ -2,7 +2,7 @@
 
 Catálogo dos shapefiles oficiais mais usados em mapas ambientais no Brasil, para consultores e estudantes. A pessoa escolhe o estado ou o município, vê a camada no mapa, baixa o arquivo já recortado e copia a referência em ABNT.
 
-Cada botão de download aponta para o servidor do órgão responsável (IBGE, ANA, MMA, ICMBio, INPE, Iphan, Funai, ANM, Ibama, Embrapa, Governo do Tocantins), então o arquivo é sempre o que está publicado lá. A única cópia guardada aqui é `docs/dados/ucs_naturatins.zip`, um recorte do cadastro nacional do MMA com as UCs geridas pelo Naturatins.
+Cada botão de download aponta para o servidor do órgão responsável (IBGE, ANA, MMA, ICMBio, INPE, Iphan, Funai, ANM, Ibama, Embrapa, MapBiomas, CIGMA e Governo do Tocantins), então o arquivo é sempre o que está publicado lá. A única cópia guardada aqui é `docs/dados/ucs_naturatins.zip`, um recorte do cadastro nacional do MMA com as UCs geridas pelo Naturatins.
 
 ## Usar no computador
 
@@ -50,7 +50,8 @@ Inclua um item em `camadas`, no `catalogo.json`. Se o órgão tem GeoServer, use
 - `arquivos` serve para links diretos. `{UF}` no endereço é trocado pela sigla do estado.
 - `estado: "TO"` marca camadas que só cobrem um estado: o arquivo vem inteiro, sem filtro, e o site avisa quando outro estado está escolhido.
 - `ogc.campos` limita as colunas do arquivo. É usado para deixar de fora nome e endereço de pessoas.
-- `portal: true` é para dados que só saem pelo site do órgão.
+- `portal: true` é para dados que só saem pelo site do órgão. Com `acessos`, a camada mostra vários links (plataforma, pasta, cores para o QGIS).
+- `geometria: "imagem"` é para raster (GeoTIFF), como o MapBiomas. Use `resolucao` no lugar de `escala`.
 - `pesado: true` evita pedir a prévia do Brasil inteiro.
 
 Depois rode:
@@ -67,6 +68,8 @@ python3 scripts/verificar.py biomas
 ## Limites conhecidos
 
 - O recorte por retângulo traz feições vizinhas. O corte exato é feito no QGIS.
+- O MapBiomas distribui imagens por uma pasta no Google Drive e pela plataforma dele, que recorta por município. O `verificar.py` não testa esses links.
+- As camadas da CIGMA (Tocantins) vêm em GeoJSON do Tocantins inteiro. São os arquivos que alimentam os mapas do portal, então os endereços podem mudar.
 - CAR, cavernas (CANIE) e imóveis do Incra exigem captcha, login ou formulário. O catálogo leva até a página certa.
 - O servidor da Funai envia o certificado incompleto. Navegadores costumam contornar isso, mas o `verificar.py` não consegue testar essas camadas.
 

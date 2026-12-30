@@ -24,6 +24,7 @@ export function buscar(camadas, { texto = '', tema = '' } = {}, fontes = {}) {
 //  'estado'    a camada é estadual e o estado escolhido é o dela
 //  'fora'      a camada é de outro estado
 export function modoRecorte(camada, recorte) {
+  if (camada.portal && !camada.estado) return 'portal';
   if (!recorte?.uf) return 'brasil';
   if (camada.estado && camada.estado !== recorte.uf.sigla) return 'fora';
   if (camada.portal) return 'portal';
@@ -109,7 +110,7 @@ const MESES = ['jan.', 'fev.', 'mar.', 'abr.', 'maio', 'jun.', 'jul.', 'ago.', '
 
 // Referência no padrão da ABNT NBR 6023 para documento cartográfico em meio eletrônico.
 export function referencia(camada, fonte, hoje = new Date()) {
-  const detalhes = [camada.escala && `Escala ${camada.escala}`, `Formato ${camada.formato ?? 'shapefile'}`].filter(Boolean).join('. ');
+  const detalhes = [camada.escala && `Escala ${camada.escala}`, camada.resolucao && `Resolução ${camada.resolucao}`, `Formato ${camada.formato ?? 'shapefile'}`].filter(Boolean).join('. ');
   const acesso = `${hoje.getDate()} ${MESES[hoje.getMonth()]} ${hoje.getFullYear()}`;
   return `${fonte.nome.toUpperCase()} (${fonte.sigla}). ${camada.nome}. ${fonte.local}: ${fonte.sigla}, ` +
     `${camada.ano ?? '[s. d.]'}. ${detalhes}. Disponível em: ${camada.pagina}. Acesso em: ${acesso}.`;

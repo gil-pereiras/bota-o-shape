@@ -18,7 +18,11 @@
   },
   {
    "id": "biotico",
-   "nome": "Vegetação e biomas"
+   "nome": "Vegetação e biodiversidade"
+  },
+  {
+   "id": "mapbiomas",
+   "nome": "MapBiomas (uso da terra, fogo e água)"
   },
   {
    "id": "protegidas",
@@ -34,7 +38,7 @@
   },
   {
    "id": "tocantins",
-   "nome": "Tocantins (Naturatins)"
+   "nome": "Tocantins (Naturatins e CIGMA)"
   }
  ],
  "kits": [
@@ -169,6 +173,16 @@
    "sigla": "Embrapa",
    "nome": "Empresa Brasileira de Pesquisa Agropecuária",
    "local": "Brasília, DF"
+  },
+  "mapbiomas": {
+   "sigla": "MapBiomas",
+   "nome": "Projeto MapBiomas",
+   "local": "[S. l.]"
+  },
+  "cigma": {
+   "sigla": "CIGMA/SEMARH-TO",
+   "nome": "Centro de Inteligência Geográfica em Gestão do Meio Ambiente",
+   "local": "Palmas"
   }
  },
  "camadas": [
@@ -296,6 +310,30 @@
    "tags": [
     "caatinga",
     "seca"
+   ]
+  },
+  {
+   "id": "biomas",
+   "nome": "Biomas",
+   "tema": "limites",
+   "fonte": "ibge",
+   "geometria": "poligono",
+   "cor": "#3c8d4e",
+   "descricao": "Limites dos seis biomas brasileiros.",
+   "pagina": "https://www.ibge.gov.br/geociencias/informacoes-ambientais/vegetacao/15842-biomas.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CREN:lm_bioma_250"
+   },
+   "ano": 2019,
+   "escala": "1:250.000",
+   "tags": [
+    "cerrado",
+    "amazônia",
+    "caatinga",
+    "mata atlântica",
+    "pampa",
+    "pantanal"
    ]
   },
   {
@@ -798,30 +836,6 @@
     "aptidão",
     "agricultura",
     "solo"
-   ]
-  },
-  {
-   "id": "biomas",
-   "nome": "Biomas",
-   "tema": "biotico",
-   "fonte": "ibge",
-   "geometria": "poligono",
-   "cor": "#3c8d4e",
-   "descricao": "Limites dos seis biomas brasileiros.",
-   "pagina": "https://www.ibge.gov.br/geociencias/informacoes-ambientais/vegetacao/15842-biomas.html",
-   "ogc": {
-    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
-    "camada": "CREN:lm_bioma_250"
-   },
-   "ano": 2019,
-   "escala": "1:250.000",
-   "tags": [
-    "cerrado",
-    "amazônia",
-    "caatinga",
-    "mata atlântica",
-    "pampa",
-    "pantanal"
    ]
   },
   {
@@ -1459,7 +1473,7 @@
     "APP",
     "imóvel rural"
    ],
-   "observacao": "O download pede código de verificação (captcha). Os dados são autodeclarados."
+   "observacao": "O download pede código de verificação (captcha). Os dados são autodeclarados. No Tocantins, o perímetro dos imóveis está na camada da CIGMA."
   },
   {
    "id": "imoveis-certificados",
@@ -1477,7 +1491,7 @@
     "assentamento",
     "acervo fundiário"
    ],
-   "observacao": "No portal do Incra, escolha a camada e o estado em “Download Shapefiles”."
+   "observacao": "No portal do Incra, escolha a camada e o estado em “Download Shapefiles”. No Tocantins, há arquivos prontos nas camadas da CIGMA."
   },
   {
    "id": "ucs-naturatins",
@@ -1655,6 +1669,479 @@
     "Investco"
    ],
    "observacao": "O link do arquivo está dentro da notícia."
+  },
+  {
+   "id": "mb-cobertura-30m",
+   "nome": "Cobertura e uso da terra, 30 m (Coleção 11)",
+   "tema": "mapbiomas",
+   "fonte": "mapbiomas",
+   "geometria": "imagem",
+   "cor": "#1f8d49",
+   "descricao": "Mapa anual de 1985 a 2025 com mais de 30 classes: florestas, cerrado, pastagem, lavouras, cidades, água.",
+   "pagina": "https://brasil.mapbiomas.org/iniciativas-e-produtos/cobertura-e-uso-da-terra/cobertura-30m/cobertura/",
+   "portal": true,
+   "acessos": [
+    {
+     "rotulo": "Recortar na plataforma",
+     "url": "https://plataforma.brasil.mapbiomas.org/"
+    },
+    {
+     "rotulo": "Brasil inteiro (Google Drive)",
+     "url": "https://drive.google.com/drive/folders/1u1pOFM7eV2K5S-FvsfyAGV8UUwlsNHGT"
+    },
+    {
+     "rotulo": "Cores para o QGIS",
+     "url": "https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/08/COVERAGE_QGIS_COL11_PT_EN.zip"
+    }
+   ],
+   "formato": "GeoTIFF",
+   "resolucao": "30 m",
+   "ano": 2026,
+   "tags": [
+    "MapBiomas",
+    "raster",
+    "GeoTIFF",
+    "uso do solo",
+    "uso e ocupação",
+    "LULC",
+    "Landsat",
+    "cobertura vegetal"
+   ]
+  },
+  {
+   "id": "mb-cobertura-10m",
+   "nome": "Cobertura e uso da terra, 10 m (Coleção 4)",
+   "tema": "mapbiomas",
+   "fonte": "mapbiomas",
+   "geometria": "imagem",
+   "cor": "#3a9d5d",
+   "descricao": "Mapa anual de 2017 a 2025, com mais detalhe que o de 30 m. Indicado para imóveis e áreas pequenas.",
+   "pagina": "https://brasil.mapbiomas.org/iniciativas-e-produtos/cobertura-e-uso-da-terra/cobertura-10m/cobertura/",
+   "portal": true,
+   "acessos": [
+    {
+     "rotulo": "Recortar na plataforma",
+     "url": "https://plataforma.brasil.mapbiomas.org/"
+    },
+    {
+     "rotulo": "Cores para o QGIS",
+     "url": "https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/08/ESTILO_QGIS_MAPBIOMAS10M_COL4_EN_PT-BR.zip"
+    }
+   ],
+   "formato": "GeoTIFF",
+   "resolucao": "10 m",
+   "ano": 2026,
+   "tags": [
+    "MapBiomas",
+    "raster",
+    "GeoTIFF",
+    "uso do solo",
+    "Sentinel-2",
+    "cobertura vegetal"
+   ]
+  },
+  {
+   "id": "mb-desmatamento",
+   "nome": "Perda de vegetação nativa (Coleção 11)",
+   "tema": "mapbiomas",
+   "fonte": "mapbiomas",
+   "geometria": "imagem",
+   "cor": "#c0392b",
+   "descricao": "Supressão anual de vegetação primária e secundária, derivada da série de cobertura de 30 m.",
+   "pagina": "https://brasil.mapbiomas.org/iniciativas-e-produtos/cobertura-e-uso-da-terra/desmatamento/anual/",
+   "portal": true,
+   "acessos": [
+    {
+     "rotulo": "Recortar na plataforma",
+     "url": "https://plataforma.brasil.mapbiomas.org/"
+    },
+    {
+     "rotulo": "Brasil inteiro (Google Drive)",
+     "url": "https://drive.google.com/drive/folders/10AbUqeteBPuQG3DwgU-o6jtvLQOT9KxK"
+    }
+   ],
+   "formato": "GeoTIFF",
+   "resolucao": "30 m",
+   "ano": 2026,
+   "tags": [
+    "MapBiomas",
+    "raster",
+    "GeoTIFF",
+    "desmatamento",
+    "supressão"
+   ],
+   "observacao": "Não substitui o PRODES, que é a taxa oficial: os métodos são diferentes."
+  },
+  {
+   "id": "mb-secundaria",
+   "nome": "Vegetação secundária (Coleção 11)",
+   "tema": "mapbiomas",
+   "fonte": "mapbiomas",
+   "geometria": "imagem",
+   "cor": "#7fb069",
+   "descricao": "Áreas em regeneração depois de um desmatamento.",
+   "pagina": "https://brasil.mapbiomas.org/iniciativas-e-produtos/cobertura-e-uso-da-terra/vegetacao-secundaria/anual/",
+   "portal": true,
+   "acessos": [
+    {
+     "rotulo": "Recortar na plataforma",
+     "url": "https://plataforma.brasil.mapbiomas.org/"
+    },
+    {
+     "rotulo": "Brasil inteiro (Google Drive)",
+     "url": "https://drive.google.com/drive/folders/1nq7-xXopxDfWMxAPG-6Ei4OTwI_y9Mvp"
+    }
+   ],
+   "formato": "GeoTIFF",
+   "resolucao": "30 m",
+   "ano": 2026,
+   "tags": [
+    "MapBiomas",
+    "raster",
+    "GeoTIFF",
+    "regeneração",
+    "recuperação",
+    "PRAD"
+   ]
+  },
+  {
+   "id": "mb-pastagem",
+   "nome": "Condição das pastagens (Coleção 11)",
+   "tema": "mapbiomas",
+   "fonte": "mapbiomas",
+   "geometria": "imagem",
+   "cor": "#d6a848",
+   "descricao": "Vigor da pastagem de 2000 a 2025, em três níveis: baixo, médio e alto.",
+   "pagina": "https://brasil.mapbiomas.org/iniciativas-e-produtos/cobertura-e-uso-da-terra/pastagem/condicao-de-vigor/",
+   "portal": true,
+   "acessos": [
+    {
+     "rotulo": "Recortar na plataforma",
+     "url": "https://plataforma.brasil.mapbiomas.org/"
+    },
+    {
+     "rotulo": "Brasil inteiro (Google Drive)",
+     "url": "https://drive.google.com/drive/folders/1ATl14187OlFXOqt3Tn-BXV16EoWxYzsn"
+    },
+    {
+     "rotulo": "Cores para o QGIS",
+     "url": "https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/08/ESTILO_QGIS_MAPBIOMAS_PASTURE_VIGOR_CONDITION_COL11_PT_EN.zip"
+    }
+   ],
+   "formato": "GeoTIFF",
+   "resolucao": "30 m",
+   "ano": 2026,
+   "tags": [
+    "MapBiomas",
+    "raster",
+    "GeoTIFF",
+    "degradação",
+    "pasto",
+    "pecuária"
+   ]
+  },
+  {
+   "id": "mb-fogo",
+   "nome": "Área queimada anual (Coleção 5.1)",
+   "tema": "mapbiomas",
+   "fonte": "mapbiomas",
+   "geometria": "imagem",
+   "cor": "#e2571e",
+   "descricao": "Onde houve fogo em cada ano, de 1985 a 2025.",
+   "pagina": "https://brasil.mapbiomas.org/iniciativas-e-produtos/fogo/mapeamento-anual/anual/",
+   "portal": true,
+   "acessos": [
+    {
+     "rotulo": "Recortar na plataforma",
+     "url": "https://plataforma.brasil.mapbiomas.org/"
+    },
+    {
+     "rotulo": "Brasil inteiro (Google Drive)",
+     "url": "https://drive.google.com/drive/folders/1BLt4s1qtBRYVCU4Pb_jefz3O8c-9tFrF"
+    },
+    {
+     "rotulo": "Cores para o QGIS",
+     "url": "https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/09/ESTILO_QGIS_MAPBIOMAS_FIRE_COL5_1_annual_and_accumulated_EN_ES_PT-BR.zip"
+    }
+   ],
+   "formato": "GeoTIFF",
+   "resolucao": "30 m",
+   "ano": 2026,
+   "tags": [
+    "MapBiomas",
+    "raster",
+    "GeoTIFF",
+    "queimada",
+    "incêndio",
+    "cicatriz"
+   ]
+  },
+  {
+   "id": "mb-agua",
+   "nome": "Superfície de água anual (Coleção 5)",
+   "tema": "mapbiomas",
+   "fonte": "mapbiomas",
+   "geometria": "imagem",
+   "cor": "#2b6cb0",
+   "descricao": "Presença de água em cada ano, de 1985 a 2025. Mostra o avanço e o recuo de lagos e reservatórios.",
+   "pagina": "https://brasil.mapbiomas.org/iniciativas-e-produtos/agua/mapeamento-anual/superficie-de-agua-anual/",
+   "portal": true,
+   "acessos": [
+    {
+     "rotulo": "Recortar na plataforma",
+     "url": "https://plataforma.brasil.mapbiomas.org/"
+    },
+    {
+     "rotulo": "Brasil inteiro (Google Drive)",
+     "url": "https://drive.google.com/drive/folders/10O58hIvyqeVx5I1icH7ZY_oh40GeNPR2"
+    }
+   ],
+   "formato": "GeoTIFF",
+   "resolucao": "30 m",
+   "ano": 2026,
+   "tags": [
+    "MapBiomas",
+    "raster",
+    "GeoTIFF",
+    "lago",
+    "reservatório",
+    "recursos hídricos"
+   ]
+  },
+  {
+   "id": "mb-mineracao",
+   "nome": "Áreas mineradas (Coleção 11)",
+   "tema": "mapbiomas",
+   "fonte": "mapbiomas",
+   "geometria": "imagem",
+   "cor": "#6d4c41",
+   "descricao": "Garimpo e mineração industrial de 1985 a 2025, com a substância declarada no processo da ANM.",
+   "pagina": "https://brasil.mapbiomas.org/iniciativas-e-produtos/cobertura-e-uso-da-terra/mineracao/substancia-minerada/",
+   "portal": true,
+   "acessos": [
+    {
+     "rotulo": "Recortar na plataforma",
+     "url": "https://plataforma.brasil.mapbiomas.org/"
+    },
+    {
+     "rotulo": "Brasil inteiro (Google Drive)",
+     "url": "https://drive.google.com/drive/folders/1QWJgFR3NT8e2JBk4AMBIKP0kNJswfDEW"
+    },
+    {
+     "rotulo": "Cores para o QGIS",
+     "url": "https://brasil.mapbiomas.org/wp-content/uploads/sites/3/2026/10/STYLES_QGIS_MAPBIOMAS_MINING_BRAZIL_COLLECTION_11_mined_substances_PT-BR_EN.zip"
+    }
+   ],
+   "formato": "GeoTIFF",
+   "resolucao": "30 m",
+   "ano": 2026,
+   "tags": [
+    "MapBiomas",
+    "raster",
+    "GeoTIFF",
+    "garimpo",
+    "SIGMINE",
+    "lavra"
+   ]
+  },
+  {
+   "id": "mb-alerta",
+   "nome": "Alertas de desmatamento validados (MapBiomas Alerta)",
+   "tema": "mapbiomas",
+   "fonte": "mapbiomas",
+   "geometria": "poligono",
+   "cor": "#e0527a",
+   "descricao": "Alertas do DETER e de outros sistemas, conferidos um a um em imagens de alta resolução, com laudo.",
+   "pagina": "https://plataforma.alerta.mapbiomas.org/",
+   "portal": true,
+   "acessos": [
+    {
+     "rotulo": "Abrir o MapBiomas Alerta",
+     "url": "https://plataforma.alerta.mapbiomas.org/"
+    }
+   ],
+   "formato": "Shapefile",
+   "ano": 2026,
+   "tags": [
+    "MapBiomas",
+    "alerta",
+    "laudo",
+    "DETER",
+    "SAD",
+    "GLAD"
+   ],
+   "observacao": "O shapefile é pedido na própria plataforma."
+  },
+  {
+   "id": "aef-to",
+   "nome": "Autorizações de exploração florestal (AEF)",
+   "tema": "tocantins",
+   "estado": "TO",
+   "fonte": "cigma",
+   "geometria": "poligono",
+   "cor": "#b7472a",
+   "descricao": "Áreas em que o Naturatins autorizou suprimir vegetação desde 2021, com validade, finalidade e área autorizada.",
+   "pagina": "https://cigma.to.gov.br/aef/mapa/",
+   "arquivos": [
+    {
+     "rotulo": "GeoJSON",
+     "url": "https://cigma.to.gov.br/aef/geojson/"
+    }
+   ],
+   "formato": "GeoJSON",
+   "ano": 2026,
+   "tags": [
+    "CIGMA",
+    "SEMARH",
+    "Naturatins",
+    "SIGAM",
+    "ASV",
+    "supressão",
+    "desmatamento autorizado",
+    "licenciamento"
+   ],
+   "observacao": "Atualizada pela CIGMA: baixe perto da data do estudo. Se o arquivo abrir na tela, salve com Ctrl+S."
+  },
+  {
+   "id": "car-to",
+   "nome": "Imóveis do CAR no Tocantins",
+   "tema": "tocantins",
+   "estado": "TO",
+   "fonte": "cigma",
+   "geometria": "poligono",
+   "cor": "#4f7f2f",
+   "descricao": "Perímetro de 96.729 imóveis rurais, com situação do cadastro, área e município.",
+   "pagina": "https://cigma.to.gov.br/car/mapa/",
+   "arquivos": [
+    {
+     "rotulo": "GeoJSON (73 MB)",
+     "url": "https://cigma.to.gov.br/static/assets/geospatial/geojson/limites_car.geojson"
+    }
+   ],
+   "formato": "GeoJSON",
+   "ano": 2026,
+   "tags": [
+    "CIGMA",
+    "SEMARH",
+    "CAR",
+    "SIGCAR",
+    "imóvel rural",
+    "propriedade"
+   ],
+   "observacao": "Cadastros até junho de 2026. Para um município, filtre a coluna “Município” no QGIS. Reserva legal e APP continuam no site do CAR. Os limites são autodeclarados."
+  },
+  {
+   "id": "imoveis-certificados-to",
+   "nome": "Imóveis certificados pelo Incra no Tocantins",
+   "tema": "tocantins",
+   "estado": "TO",
+   "fonte": "cigma",
+   "geometria": "poligono",
+   "cor": "#7d6a3a",
+   "descricao": "Parcelas do SIGEF (46.071) e imóveis do SNCI (2.135).",
+   "pagina": "https://cigma.to.gov.br/jredd/mapa/",
+   "arquivos": [
+    {
+     "rotulo": "SIGEF (43 MB)",
+     "url": "https://cigma.to.gov.br/static/assets/geospatial/geojson/im%C3%B3veis_sigef.geojson"
+    },
+    {
+     "rotulo": "SNCI",
+     "url": "https://cigma.to.gov.br/static/assets/geospatial/geojson/im%C3%B3veis_snci.geojson"
+    }
+   ],
+   "formato": "GeoJSON",
+   "ano": 2025,
+   "tags": [
+    "CIGMA",
+    "SEMARH",
+    "Incra",
+    "SIGEF",
+    "SNCI",
+    "georreferenciamento"
+   ],
+   "observacao": "Cópia do Incra mantida pela CIGMA, com certificações até outubro de 2025."
+  },
+  {
+   "id": "assentamentos-to",
+   "nome": "Assentamentos rurais do Tocantins",
+   "tema": "tocantins",
+   "estado": "TO",
+   "fonte": "cigma",
+   "geometria": "poligono",
+   "cor": "#c28a3c",
+   "descricao": "339 projetos de assentamento do Incra.",
+   "pagina": "https://cigma.to.gov.br/jredd/mapa/",
+   "arquivos": [
+    {
+     "rotulo": "GeoJSON",
+     "url": "https://cigma.to.gov.br/static/assets/geospatial/geojson/assentamentos.geojson"
+    }
+   ],
+   "formato": "GeoJSON",
+   "ano": 2026,
+   "tags": [
+    "CIGMA",
+    "SEMARH",
+    "Incra",
+    "reforma agrária",
+    "PA"
+   ]
+  },
+  {
+   "id": "bacias-to",
+   "nome": "Bacias hidrográficas do Tocantins",
+   "tema": "tocantins",
+   "estado": "TO",
+   "fonte": "cigma",
+   "geometria": "poligono",
+   "cor": "#2f7fa8",
+   "descricao": "29 bacias delimitadas pela SEPLAN, como aparecem no painel de recursos hídricos da CIGMA.",
+   "pagina": "https://cigma.to.gov.br/recursos_hidricos/mapa/",
+   "arquivos": [
+    {
+     "rotulo": "GeoJSON",
+     "url": "https://cigma.to.gov.br/static/assets/geospatial/geojson/bacias_hidrograficas.geojson"
+    }
+   ],
+   "formato": "GeoJSON",
+   "ano": 2026,
+   "tags": [
+    "CIGMA",
+    "SEMARH",
+    "SEPLAN",
+    "bacia",
+    "recursos hídricos",
+    "outorga"
+   ]
+  },
+  {
+   "id": "ucs-municipais-to",
+   "nome": "Unidades de conservação municipais do Tocantins",
+   "tema": "tocantins",
+   "estado": "TO",
+   "fonte": "cigma",
+   "geometria": "poligono",
+   "cor": "#6aa84f",
+   "descricao": "19 UCs criadas por municípios, na base da SEPLAN.",
+   "pagina": "https://cigma.to.gov.br/jredd/mapa/",
+   "arquivos": [
+    {
+     "rotulo": "GeoJSON",
+     "url": "https://cigma.to.gov.br/static/assets/geospatial/geojson/unidades_de_conserva%C3%A7%C3%A3o_Municipal.geojson"
+    }
+   ],
+   "formato": "GeoJSON",
+   "ano": 2026,
+   "tags": [
+    "CIGMA",
+    "SEMARH",
+    "UC",
+    "APA municipal",
+    "SEPLAN",
+    "parque municipal"
+   ],
+   "observacao": "O cadastro nacional do MMA (julho de 2026) lista só 2 UCs municipais no Tocantins. Confirme a lei de criação de cada uma."
   }
  ]
 }

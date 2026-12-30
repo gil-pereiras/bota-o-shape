@@ -9,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 DADOS = pathlib.Path(__file__).resolve().parent.parent / "docs" / "data"
 UF_TESTE = "TO"
 MUNICIPIO_TESTE = "1721000"  # Palmas
+GEOJSON = b'{"type":"FeatureCollection"'
 
 
 def inicio(url, n=400, tentativas=3):
@@ -61,7 +62,8 @@ def testes(c, uf):
                 service="WMS", version="1.1.1", request="GetMap", layers=o["camada"], styles="", srs="EPSG:3857",
                 bbox="-5700000,-1500000,-5000000,-800000", width=64, height=64, format="image/png", transparent="true")), b"\x89PNG"
     for a in c.get("arquivos", []):
-        yield a["rotulo"], a["url"].replace("{UF}", UF_TESTE), (b"PK", b"Rar!", b"SQLite", b"7z")
+        assinatura = GEOJSON if c.get("formato") == "GeoJSON" else (b"PK", b"Rar!", b"SQLite", b"7z")
+        yield a["rotulo"], a["url"].replace("{UF}", UF_TESTE), assinatura
 
 
 @functools.cache
@@ -90,7 +92,7 @@ def verificar(c, uf):
         falhas.append(corte)
     for nome, url, assinatura in testes(c, uf):
         corpo, erro = inicio(url)
-        if not corpo.startswith(assinatura):
+        if not re.sub(rb'\s', b"", corpo).startswith(assinatura):
             falhas.append({"teste": nome, "url": url, "motivo": erro or corpo[:160].decode("utf-8", "replace")})
     situacao = "ok" if not falhas else "nao_testado" if all(local(f["motivo"]) for f in falhas) else "falha"
     return c["id"], {"situacao": situacao, "data": datetime.date.today().isoformat(), **({"falhas": falhas} if falhas else {})}

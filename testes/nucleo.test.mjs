@@ -82,7 +82,7 @@ test('catálogo é consistente', () => {
     assert.ok(temas.has(c.tema), `${c.id}: tema`);
     assert.ok(cat.fontes[c.fonte], `${c.id}: fonte`);
     assert.match(c.pagina, /^https?:/, `${c.id}: página`);
-    assert.ok(['poligono', 'linha', 'ponto'].includes(c.geometria), `${c.id}: geometria`);
+    assert.ok(['poligono', 'linha', 'ponto', 'imagem'].includes(c.geometria), `${c.id}: geometria`);
     assert.ok(c.ogc || c.arquivos?.length || c.portal, `${c.id}: sem download`);
     for (const { url } of c.arquivos ?? []) {
       assert.ok(/^https?:/.test(url) || existsSync(new URL(`../docs/${url}`, import.meta.url)), `${c.id}: ${url} não existe`);
