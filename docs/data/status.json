@@ -1,0 +1,257 @@
+{
+ "aldeias": {
+  "situacao": "nao_testado",
+  "data": "2026-12-30",
+  "falhas": [
+   {
+    "teste": "download",
+    "url": "https://geoserver.funai.gov.br/geoserver/Funai/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=Funai%3Aaldeias_pontos&outputFormat=SHAPE-ZIP&maxFeatures=1",
+    "motivo": "URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1035)>"
+   },
+   {
+    "teste": "recorte por retângulo",
+    "url": "https://geoserver.funai.gov.br/geoserver/Funai/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=Funai%3Aaldeias_pontos&outputFormat=SHAPE-ZIP&maxFeatures=1&bbox=-50.743%2C-13.469%2C-45.699%2C-5.168",
+    "motivo": "URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1035)>"
+   },
+   {
+    "teste": "mapa",
+    "url": "https://geoserver.funai.gov.br/geoserver/Funai/ows?service=WMS&version=1.1.1&request=GetMap&layers=Funai%3Aaldeias_pontos&styles=&srs=EPSG%3A3857&bbox=-5700000%2C-1500000%2C-5000000%2C-800000&width=64&height=64&format=image%2Fpng&transparent=true",
+    "motivo": "URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1035)>"
+   }
+  ]
+ },
+ "amazonia-legal": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "areas-edificadas": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "areas-inundaveis": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "areas-prioritarias": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "autos-infracao": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "bho250": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "biomas": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "cidades": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "clima": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "deter-amazonia": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "deter-cerrado": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "dominios-naturais": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "drenagem": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "embargos-ibama": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "embargos-icmbio": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "falhas": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "ferrovias": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "geologia": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "geomorfologia": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "hidreletricas": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "linhas-energia": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "manguezais": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "massas-dagua": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "matopiba": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "mineracao": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "municipios": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "ottobacias": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "pedologia": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "pontos-cotados": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "potencialidade-agricola": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "prodes-amazonia": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "prodes-amazonia-legal": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "prodes-caatinga": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "prodes-cerrado": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "prodes-mata-atlantica": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "prodes-pampa": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "prodes-pantanal": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "quilombolas": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "ramsar": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "regioes-imediatas": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "relevo": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "rh-macro": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "rh-meso": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "rh-micro": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "rodovias": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "semiarido": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "sitios-arqueologicos": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "sitios-arqueologicos-poligonos": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "terras-indigenas": {
+  "situacao": "nao_testado",
+  "data": "2026-12-30",
+  "falhas": [
+   {
+    "teste": "download",
+    "url": "https://geoserver.funai.gov.br/geoserver/Funai/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=Funai%3Atis_poligonais&outputFormat=SHAPE-ZIP&maxFeatures=1",
+    "motivo": "URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1035)>"
+   },
+   {
+    "teste": "recorte por UF",
+    "url": "https://geoserver.funai.gov.br/geoserver/Funai/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=Funai%3Atis_poligonais&outputFormat=SHAPE-ZIP&maxFeatures=1&CQL_FILTER=uf_sigla+LIKE+%27%25TO%25%27",
+    "motivo": "URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1035)>"
+   },
+   {
+    "teste": "recorte por retângulo",
+    "url": "https://geoserver.funai.gov.br/geoserver/Funai/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=Funai%3Atis_poligonais&outputFormat=SHAPE-ZIP&maxFeatures=1&bbox=-50.743%2C-13.469%2C-45.699%2C-5.168",
+    "motivo": "URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1035)>"
+   },
+   {
+    "teste": "mapa",
+    "url": "https://geoserver.funai.gov.br/geoserver/Funai/ows?service=WMS&version=1.1.1&request=GetMap&layers=Funai%3Atis_poligonais&styles=&srs=EPSG%3A3857&bbox=-5700000%2C-1500000%2C-5000000%2C-800000&width=64&height=64&format=image%2Fpng&transparent=true",
+    "motivo": "URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1035)>"
+   }
+  ]
+ },
+ "ucs": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "ucs-federais": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "uf": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "vegetacao": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ }
+}

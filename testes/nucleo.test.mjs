@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { buscar, downloads, downloadsEmPartes, urlContagem, modoRecorte, referencia, urlWFS } from '../docs/js/nucleo.js';
+
+const TO = { sigla: 'TO', codigo: '17', nome: 'Tocantins', bbox: [-50.8, -13.5, -45.7, -5.1] };
+const palmas = { codigo: '1721000', nome: 'Palmas', bbox: [-48.5, -10.5, -47.8, -9.9] };
+const ti = { nome: 'Terras Indígenas', tema: 'a', fonte: 'x', ogc: { base: 'https://g/ows', camada: 'F:ti', uf: { campo: 'uf_sigla', modo: 'contem' } } };
+const semUF = { ...ti, ogc: { base: 'https://g/ows', camada: 'F:v' } };
+const porUF = { nome: 'Mineração', arquivos: [{ rotulo: 'BR', url: 'https://a/BRASIL.zip' }, { rotulo: '{UF}', url: 'https://a/{UF}.zip' }] };
+const param = (u, k) => new URL(u).searchParams.get(k);
+
+test('busca ignora acento e exige todos os termos', () => {
+  assert.equal(buscar([ti], { texto: 'INDIGENA terras' }).length, 1);
+  assert.equal(buscar([ti], { texto: 'indigenas solo' }).length, 0);
+  assert.equal(buscar([ti], { tema: 'b' }).length, 0);
+});
+
+test('UF usa atributo quando existe; município usa retângulo', () => {
+  assert.equal(param(urlWFS(ti, 'shp', { uf: TO }), 'CQL_FILTER'), "uf_sigla LIKE '%TO%'");
+  assert.equal(param(urlWFS(semUF, 'shp', { uf: TO }), 'bbox'), '-50.8,-13.5,-45.7,-5.1');
+  const m = urlWFS(ti, 'shp', { uf: TO, municipio: palmas });
+  assert.equal(param(m, 'bbox'), '-48.5,-10.5,-47.8,-9.9');
+  assert.equal(param(m, 'CQL_FILTER'), null); // GeoServer recusa bbox e CQL_FILTER juntos
+});
+
+test('município usa atributo quando a camada tem código do IBGE', () => {
+  const mun = { ogc: { base: 'https://g/ows', camada: 'C:m', uf: { campo: 'sigla_uf' }, municipio: { campo: 'cd_mun' } } };
+  assert.equal(param(urlWFS(mun, 'shp', { uf: TO, municipio: palmas }), 'CQL_FILTER'), "cd_mun='1721000'");
+});
+
+test('camada de estados traz o estado mesmo com município escolhido', () => {
+  const ufs = { ogc: { base: 'https://g/ows', camada: 'C:u', sempreUF: true, uf: { campo: 'cd_uf', modo: 'codigo' } } };
+  assert.equal(param(urlWFS(ufs, 'shp', { uf: TO, municipio: palmas }), 'CQL_FILTER'), "cd_uf='17'");
+});
+
+test('PRODES Cerrado: nome por extenso e sigla no mesmo campo', () => {
+  const p = { ogc: { base: 'https://g/ows', camada: 'p:y', uf: { campo: 'state', modo: 'nome_ou_sigla' } } };
+  const uf = { ...TO, sigla: 'GO', nome: 'Goiás' };
+  assert.equal(param(urlWFS(p, 'shp', { uf }), 'CQL_FILTER'), "state IN ('GOIÁS','GO')");
+});
+
+test('camada acima do limite do servidor vira partes que cobrem tudo', () => {
+  const p = { ogc: { base: 'https://g/ows', camada: 'p:y', limite: 50000, ordem: 'fid', uf: { campo: 'state' } } };
+  const d = downloadsEmPartes(p, { uf: TO }, 338588);
+  assert.equal(d.length, 7);
+  assert.equal(param(d[6].url, 'startIndex'), '300000');
+  assert.equal(param(d[6].url, 'CQL_FILTER'), "state='TO'");
+  assert.equal(downloadsEmPartes(p, { uf: TO }, 50000).length, 4); // cabe em um arquivo: os quatro formatos
+  assert.equal(param(urlContagem(p, { uf: TO, municipio: palmas }), 'bbox'), '-48.5,-10.5,-47.8,-9.9,EPSG:4674');
+});
+
+test('arquivos por UF', () => {
+  assert.deepEqual(downloads(porUF).map((d) => d.url), ['https://a/BRASIL.zip']);
+  assert.deepEqual(downloads(porUF, { uf: TO }).map((d) => d.url), ['https://a/TO.zip']);
+  assert.equal(modoRecorte({ arquivos: [{ url: 'https://a/b.zip' }] }, { uf: TO }), 'inteiro');
+});
+
+test('referência traz autoria, título e data de acesso', () => {
+  const r = referencia({ nome: 'Biomas', escala: '1:250.000', ano: 2019, pagina: 'https://p' },
+    { nome: 'Instituto X', sigla: 'IX', local: 'Rio de Janeiro' }, new Date(2026, 11, 30));
+  assert.equal(r, 'INSTITUTO X (IX). Biomas. Rio de Janeiro: IX, 2019. Escala 1:250.000. Formato shapefile. Disponível em: https://p. Acesso em: 30 dez. 2026.');
+});
+
+test('catálogo é consistente', () => {
+  const cat = JSON.parse(readFileSync(new URL('../docs/data/catalogo.json', import.meta.url)));
+  const ids = new Set(cat.camadas.map((c) => c.id));
+  assert.equal(ids.size, cat.camadas.length, 'ids repetidos');
+  const temas = new Set(cat.temas.map((t) => t.id));
+  for (const c of cat.camadas) {
+    assert.ok(temas.has(c.tema), `${c.id}: tema`);
+    assert.ok(cat.fontes[c.fonte], `${c.id}: fonte`);
+    assert.match(c.pagina, /^https?:/, `${c.id}: página`);
+    assert.ok(['poligono', 'linha', 'ponto'].includes(c.geometria), `${c.id}: geometria`);
+    assert.ok(c.ogc || c.arquivos?.length || c.portal, `${c.id}: sem download`);
+  }
+  for (const k of cat.kits) for (const id of k.camadas) assert.ok(ids.has(id), `kit ${k.id}: ${id}`);
+});

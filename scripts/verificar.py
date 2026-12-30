@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Testa os downloads do catálogo nos servidores oficiais e grava docs/data/status.json.
+
+Uso: python3 scripts/verificar.py [id ...]     (só biblioteca padrão)
+"""
+import datetime, functools, json, pathlib, re, sys, time, urllib.parse, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+DADOS = pathlib.Path(__file__).resolve().parent.parent / "docs" / "data"
+UF_TESTE = "TO"
+
+
+def inicio(url, n=400, tentativas=3):
+    """Primeiros bytes da resposta: basta para reconhecer o formato sem baixar tudo."""
+    for t in range(tentativas):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (verificador de links)"})
+            with urllib.request.urlopen(req, timeout=40) as r:
+                return r.read(n), None
+        except Exception as e:  # rede, TLS, HTTP: tudo vira "não respondeu"
+            erro = f"{type(e).__name__}: {e}"[:160]
+            time.sleep(3 * (t + 1))  # o IBGE recusa (403) rajadas de pedidos; esperar resolve
+    return b"", erro
+
+
+def local(motivo):
+    """Falha da rede de quem testa (certificado, proxy), que não diz nada sobre o servidor."""
+    return "CERTIFICATE_VERIFY_FAILED" in motivo or "Tunnel connection failed" in motivo
+
+
+def wfs(ogc, **extra):
+    p = dict(service="WFS", version="1.0.0", request="GetFeature", typeName=ogc["camada"],
+             outputFormat="SHAPE-ZIP", maxFeatures="1", **extra)
+    return ogc["base"] + "?" + urllib.parse.urlencode(p)
+
+
+def testes(c, uf):
+    if "ogc" in c:
+        o = c["ogc"]
+        yield "download", wfs(o), b"PK"
+        regra = o.get("uf")
+        if regra:
+            campo, modo = regra["campo"], regra["modo"]
+            cql = {"contem": f"{campo} LIKE '%{uf['sigla']}%'", "codigo": f"{campo}='{uf['codigo']}'",
+                   "nome_ou_sigla": f"{campo} IN ('{uf['nome'].upper()}','{uf['sigla']}')"}.get(modo, f"{campo}='{uf['sigla']}'")
+            yield "recorte por UF", wfs(o, CQL_FILTER=cql), b"PK"
+        yield "recorte por retângulo", wfs(o, bbox=",".join(map(str, uf["bbox"]))), b"PK"
+        if o.get("wms", True):
+            yield "mapa", o["base"] + "?" + urllib.parse.urlencode(dict(
+                service="WMS", version="1.1.1", request="GetMap", layers=o["camada"], styles="", srs="EPSG:3857",
+                bbox="-5700000,-1500000,-5000000,-800000", width=64, height=64, format="image/png", transparent="true")), b"\x89PNG"
+    for a in c.get("arquivos", []):
+        yield a["rotulo"], a["url"].replace("{UF}", UF_TESTE), (b"PK", b"Rar!", b"SQLite", b"7z")
+
+
+@functools.cache
+def limite_do_servidor(base):
+    corpo, _ = inicio(f"{base}?service=WFS&version=2.0.0&request=GetCapabilities", n=30_000_000)
+    m = re.search(rb'name="CountDefault">.{0,200}?<ows:DefaultValue>(\d+)', corpo, re.S)
+    return int(m[1]) if m else None
+
+
+def corte_silencioso(c):
+    """O servidor entrega no máximo N feições por arquivo e não avisa. Confere se o catálogo sabe disso."""
+    o = c["ogc"]
+    limite = limite_do_servidor(o["base"])
+    if not limite or o.get("limite", limite + 1) <= limite:
+        return None
+    url = o["base"] + "?" + urllib.parse.urlencode(dict(
+        service="WFS", version="1.1.0", request="GetFeature", typeName=o["camada"], resultType="hits"))
+    m = re.search(rb'numberOfFeatures="(\d+)"', inicio(url, 3000)[0])
+    if m and int(m[1]) > limite:
+        return {"teste": "limite", "url": url, "motivo": f"{int(m[1])} feições, mas o servidor corta em {limite}. Defina ogc.limite e ogc.ordem."}
+
+
+def verificar(c, uf):
+    falhas = []
+    if "ogc" in c and (corte := corte_silencioso(c)):
+        falhas.append(corte)
+    for nome, url, assinatura in testes(c, uf):
+        corpo, erro = inicio(url)
+        if not corpo.startswith(assinatura):
+            falhas.append({"teste": nome, "url": url, "motivo": erro or corpo[:160].decode("utf-8", "replace")})
+    situacao = "ok" if not falhas else "nao_testado" if all(local(f["motivo"]) for f in falhas) else "falha"
+    return c["id"], {"situacao": situacao, "data": datetime.date.today().isoformat(), **({"falhas": falhas} if falhas else {})}
+
+
+def main():
+    cat = json.loads((DADOS / "catalogo.json").read_text("utf-8"))
+    terr = json.loads((DADOS / "territorios.json").read_text("utf-8"))
+    uf = next(u for u in terr["ufs"] if u["sigla"] == UF_TESTE)
+    arq = DADOS / "status.json"
+    status = json.loads(arq.read_text("utf-8")) if arq.exists() else {}
+    alvo = [c for c in cat["camadas"] if not c.get("portal")]
+    alvo = [c for c in alvo if not sys.argv[1:] or c["id"] in sys.argv[1:]]
+    # Uma fila por servidor, com poucos pedidos simultâneos em cada: rápido sem sobrecarregar ninguém.
+    filas = {}
+    for c in alvo:
+        endereco = c["ogc"]["base"] if "ogc" in c else c["arquivos"][0]["url"]
+        filas.setdefault(urllib.parse.urlsplit(endereco).netloc, []).append(c)
+
+    def fila(camadas):
+        if "ogc" in camadas[0]:
+            limite_do_servidor(camadas[0]["ogc"]["base"])  # a resposta do IBGE tem 8 MB: buscar uma vez só
+        with ThreadPoolExecutor(4) as ex:
+            for cid, r in ex.map(lambda c: verificar(c, uf), camadas):
+                status[cid] = r
+                linhas = [f"{r['situacao']:12} {cid}"]
+                linhas += [f"       {f['teste']} | {f['motivo']}\n        {f['url']}".replace("\r", "") for f in r.get("falhas", [])]
+                print("\n".join(linhas), flush=True)
+
+    with ThreadPoolExecutor(len(filas) or 1) as ex:
+        list(ex.map(fila, filas.values()))
+    ids = {c["id"] for c in cat["camadas"]}
+    arq.write_text(json.dumps({k: v for k, v in sorted(status.items()) if k in ids}, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    conta = lambda x: sum(status[c["id"]]["situacao"] == x for c in alvo)
+    print(f"\n{conta('ok')} ok, {conta('falha')} com falha, {conta('nao_testado')} sem teste possível daqui")
+    return 1 if conta("falha") else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

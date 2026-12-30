@@ -1,0 +1,422 @@
+import { buscar, downloads, downloadsEmPartes, filtroCQL, modoRecorte, normalizar, referencia, urlContagem } from './nucleo.js';
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...filhos) => {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...filhos.filter((f) => f != null));
+  return n;
+};
+const ler = (arq) => fetch(`data/${arq}.json`).then((r) => {
+  if (!r.ok) throw new Error(`${arq}: ${r.status}`);
+  return r.json();
+});
+
+let cat, terr, status, mapa, contorno;
+const porId = new Map();
+const imagens = new Map(); // id da camada -> { overlay, pedido, situacao }
+const estado = { texto: '', ativa: null, marcadas: new Set(), uf: null, municipio: null };
+const recorte = () => (estado.uf ? { uf: estado.uf, municipio: estado.municipio } : null);
+const nomeRecorte = () => (estado.municipio ? `${estado.municipio.nome} (${estado.uf.sigla})` : estado.uf?.nome ?? 'Brasil inteiro');
+
+/* ---------- lista ---------- */
+
+function simbolo({ geometria, cor }) {
+  const forma = {
+    poligono: `<path d="M3 6 11 2l15 3-2 11-13 2z" fill="${cor}55" stroke="${cor}" stroke-width="2" stroke-linejoin="round"/>`,
+    linha: `<path d="M2 15c6 0 6-9 12-9s6 7 14 2" fill="none" stroke="${cor}" stroke-width="2.5" stroke-linecap="round"/>`,
+    ponto: `<g fill="${cor}"><circle cx="8" cy="7" r="3"/><circle cx="20" cy="6" r="3"/><circle cx="14" cy="15" r="3"/></g>`,
+  }[geometria];
+  const s = el('span');
+  s.innerHTML = `<svg class="simbolo" viewBox="0 0 30 20" aria-hidden="true">${forma}</svg>`;
+  return s.firstChild;
+}
+
+function desenharLista() {
+  const achadas = buscar(cat.camadas, { texto: estado.texto }, cat.fontes);
+  $('contagem').textContent = achadas.length
+    ? `${achadas.length} ${achadas.length === 1 ? 'camada' : 'camadas'}${estado.texto ? ` para “${estado.texto}”` : ''}`
+    : `Nenhuma camada para “${estado.texto}”. Tente um termo mais geral, como “solo” ou “água”.`;
+  $('lista').replaceChildren(...cat.temas.flatMap((t) => {
+    const itens = achadas.filter((c) => c.tema === t.id);
+    if (!itens.length) return [];
+    return el('section', { className: 'tema' }, el('h2', { textContent: t.nome }), el('ul', {}, ...itens.map(itemLista)));
+  }));
+}
+
+function itemLista(c) {
+  const caixa = el('input', { type: 'checkbox', checked: estado.marcadas.has(c.id) });
+  caixa.setAttribute('aria-label', `Marcar ${c.nome}`);
+  caixa.addEventListener('change', () => marcar([c.id], caixa.checked));
+  const abrir = el('button', { type: 'button', className: 'abrir' },
+    simbolo(c), el('span', { textContent: c.nome }), el('small', { textContent: cat.fontes[c.fonte].sigla }));
+  abrir.addEventListener('click', () => ativar(c.id, true));
+  const li = el('li', { className: 'camada' }, el('label', { className: 'marcar' }, caixa), abrir);
+  li.dataset.id = c.id;
+  return li;
+}
+
+function sincronizarLista() {
+  for (const li of document.querySelectorAll('.camada')) {
+    const ativa = li.dataset.id === estado.ativa;
+    li.classList.toggle('ativa', ativa);
+    li.querySelector('.abrir').setAttribute('aria-current', ativa);
+    li.querySelector('input').checked = estado.marcadas.has(li.dataset.id);
+  }
+  for (const b of $('kits').children) {
+    b.setAttribute('aria-pressed', cat.kits[b.dataset.i].camadas.every((id) => estado.marcadas.has(id)));
+  }
+}
+
+/* ---------- detalhe ---------- */
+
+const EXPLICA = {
+  brasil: (c) => (c.pesado ? 'Esta camada é pesada para o Brasil inteiro e o servidor pode recusar. Escolha um estado ou município.' : ''),
+  atributo: (c) => `O arquivo virá só com ${c.ogc.sempreUF ? estado.uf.nome : nomeRecorte()}.`,
+  arquivo: () => `Há um arquivo próprio para ${estado.uf.nome}.${estado.municipio ? ' O órgão não separa por município.' : ''}`,
+  retangulo: () => `O arquivo virá com tudo o que toca o retângulo tracejado em volta de ${nomeRecorte()}. Para o limite exato, recorte no QGIS com a camada de municípios.`,
+  inteiro: () => 'O órgão só publica o arquivo completo. Recorte no QGIS depois de baixar.',
+  portal: () => 'O órgão não oferece link direto. O download é feito no site dele.',
+};
+
+// Versão curta, para a lista de downloads
+const RESUMO = {
+  atributo: (c) => (c.ogc.sempreUF ? estado.uf.nome : nomeRecorte()),
+  retangulo: () => `Retângulo em volta de ${nomeRecorte()}`,
+  arquivo: () => estado.uf.nome,
+  inteiro: () => 'Arquivo completo, sem recorte',
+  portal: () => 'Download no site do órgão',
+  brasil: (c) => (c.pesado ? 'Brasil inteiro (pesada, prefira escolher um estado)' : 'Brasil inteiro'),
+};
+
+const dataBR = (iso) => iso.split('-').reverse().join('/');
+function situacao(c) {
+  const s = status[c.id];
+  if (!s) return null;
+  const texto = {
+    ok: `Download testado em ${dataBR(s.data)}`,
+    nao_testado: 'Link publicado pelo órgão, ainda sem teste automático',
+    falha: `Falhou no teste de ${dataBR(s.data)}. Se não baixar, use a página da fonte.`,
+  }[s.situacao];
+  return el('span', { className: `situacao-${s.situacao}`, textContent: texto });
+}
+
+const link = (href, textContent, className = '') => el('a', { href, textContent, className, target: '_blank', rel: 'noopener' });
+const botao = (textContent, aoClicar) => {
+  const b = el('button', { type: 'button', textContent });
+  b.addEventListener('click', aoClicar);
+  return b;
+};
+
+const contagens = new Map(); // endereço da contagem -> promessa com o total de feições
+function contar(c) {
+  const url = urlContagem(c, recorte());
+  if (!contagens.has(url)) {
+    contagens.set(url, fetch(url).then((r) => r.text()).then((t) => {
+      const m = t.match(/numberOfFeatures="(\d+)"/);
+      if (!m) throw new Error('contagem sem resposta');
+      return Number(m[1]);
+    }).catch((e) => { contagens.delete(url); throw e; }));
+  }
+  return contagens.get(url);
+}
+
+const MAX_PARTES = 20;
+const num = (n) => n.toLocaleString('pt-BR');
+
+// Preenche os links de uma camada. O INPE corta o arquivo em 50 mil polígonos sem avisar,
+// por isso essas camadas são contadas antes e divididas em partes.
+async function preencherLinks(c, caixa, nota, resumido) {
+  const mostrar = (lista) => caixa.replaceChildren(...lista.map((d, i) =>
+    link(d.url, i || d.rotulo.startsWith('Parte') ? d.rotulo : `Baixar ${d.rotulo}`, !i && c.ogc && !resumido ? 'primario' : '')));
+  if (c.portal) return caixa.replaceChildren(link(c.pagina, 'Abrir o site do órgão', resumido ? '' : 'primario'));
+  const enxugar = (lista) => (resumido && c.ogc && !lista[0].rotulo.startsWith('Parte') ? lista.slice(0, 1) : lista);
+  if (!c.ogc?.limite) return mostrar(enxugar(downloads(c, recorte())));
+
+  const pedido = urlContagem(c, recorte());
+  caixa.dataset.pedido = pedido;
+  nota.textContent = 'Contando os polígonos do recorte…';
+  const sigla = cat.fontes[c.fonte].sigla;
+  try {
+    const total = await contar(c);
+    if (caixa.dataset.pedido !== pedido) return;
+    const partes = Math.ceil(total / c.ogc.limite);
+    if (!total) {
+      nota.textContent = `Não há polígonos desta camada em ${nomeRecorte()}.`;
+    } else if (partes > MAX_PARTES) {
+      nota.textContent = `São ${num(total)} polígonos, e o ${sigla} entrega no máximo ${num(c.ogc.limite)} por arquivo. Escolha um estado ou baixe a base completa no site do ${sigla}.`;
+      caixa.replaceChildren(link(c.pagina, `Abrir o site do ${sigla}`));
+    } else {
+      mostrar(enxugar(downloadsEmPartes(c, recorte(), total)));
+      nota.textContent = partes > 1
+        ? `São ${num(total)} polígonos, e o ${sigla} entrega no máximo ${num(c.ogc.limite)} por arquivo. Baixe todas as partes e junte no QGIS com “Mesclar camadas vetoriais”.`
+        : `${num(total)} ${total === 1 ? 'polígono' : 'polígonos'} no recorte.`;
+    }
+  } catch {
+    if (caixa.dataset.pedido !== pedido) return;
+    mostrar(enxugar(downloads(c, recorte())));
+    nota.textContent = `Não foi possível contar os polígonos. O ${sigla} entrega no máximo ${num(c.ogc.limite)} por arquivo: se o seu vier com esse número exato, está incompleto.`;
+  }
+}
+
+function desenharDetalhe() {
+  const c = porId.get(estado.ativa);
+  if (!c) return;
+  const f = cat.fontes[c.fonte];
+  const linhas = [
+    ['Fonte', link(c.pagina, f.nome)], ['Escala', c.escala], ['Versão', c.ano],
+    ['Formato', c.ogc ? 'Shapefile, GeoJSON, KML ou CSV' : c.portal ? null : c.formato ?? 'Shapefile'], ['Situação', situacao(c)],
+  ].filter(([, v]) => v);
+  const explica = c.ogc?.limite && !estado.uf ? '' : EXPLICA[modoRecorte(c, recorte())](c);
+  const caixa = el('div', { className: 'baixar' });
+  const nota = el('p', { className: 'nota' });
+  nota.setAttribute('role', 'status');
+  preencherLinks(c, caixa, nota);
+  $('detalhe').replaceChildren(
+    el('div', { className: 'texto' },
+      el('h2', { textContent: c.nome }), el('p', { textContent: c.descricao }),
+      caixa, nota,
+      explica ? el('p', { textContent: explica }) : null,
+      c.observacao ? el('p', { className: 'obs', textContent: c.observacao }) : null,
+      el('div', { className: 'acoes' },
+        botao('Copiar referência ABNT', () => copiar(referencia(c, f), 'Referência copiada')),
+        c.ogc ? botao('Copiar endereço WFS para o QGIS', () => copiar(`${c.ogc.base}?service=WFS&request=GetCapabilities`, `Endereço copiado. No QGIS, procure a camada ${c.ogc.camada}`)) : null)),
+    el('dl', { className: 'ficha' }, ...linhas.flatMap(([t, v]) => [el('dt', { textContent: t }), el('dd', {}, v instanceof Node ? v : String(v))])));
+}
+
+/* ---------- mapa ---------- */
+
+const BRASIL = [[-33.8, -74], [5.3, -34.7]];
+
+// Estilo com a mesma cor do símbolo da lista: o mapa fica legível sem legenda à parte.
+function sld(c) {
+  const css = (tipo, o) => Object.entries(o).map(([k, v]) => `<CssParameter name="${tipo}${k}">${v}</CssParameter>`).join('');
+  const linha = (w) => `<Stroke>${css('stroke', { '': c.cor, '-width': w })}</Stroke>`;
+  // Em milhares de polígonos pequenos, o contorno faria o desmatamento parecer maior do que é.
+  const semContorno = c.tema === 'desmatamento';
+  const regra = {
+    poligono: `<PolygonSymbolizer><Fill>${css('fill', { '': c.cor, '-opacity': semContorno ? 0.85 : 0.3 })}</Fill>${semContorno ? '' : linha(c.pesado ? 0.3 : 0.8)}</PolygonSymbolizer>`,
+    linha: `<LineSymbolizer>${linha(1.3)}</LineSymbolizer>`,
+    ponto: `<PointSymbolizer><Graphic><Mark><WellKnownName>circle</WellKnownName><Fill>${css('fill', { '': c.cor })}</Fill></Mark><Size>5</Size></Graphic></PointSymbolizer>`,
+  }[c.geometria];
+  return `<StyledLayerDescriptor version="1.0.0" xmlns="http://www.opengis.net/sld"><NamedLayer><Name>${c.ogc.camada}</Name><UserStyle><FeatureTypeStyle><Rule>${regra}</Rule></FeatureTypeStyle></UserStyle></NamedLayer></StyledLayerDescriptor>`;
+}
+
+function urlMapa(c, limites, tam) {
+  const a = L.CRS.EPSG3857.project(limites.getSouthWest());
+  const b = L.CRS.EPSG3857.project(limites.getNorthEast());
+  const p = new URLSearchParams({
+    service: 'WMS', version: '1.1.1', request: 'GetMap', srs: 'EPSG:3857', format: 'image/png', transparent: 'true',
+    layers: c.ogc.camada, bbox: [a.x, a.y, b.x, b.y].join(','), width: tam.x, height: tam.y, SLD_BODY: sld(c),
+  });
+  if (modoRecorte(c, recorte()) === 'atributo') p.set('CQL_FILTER', filtroCQL(c.ogc, recorte()));
+  return `${c.ogc.base}?${p}`;
+}
+
+const ZOOM_PESADO = 5.5; // abaixo disso, camadas com milhões de feições sobrecarregam o servidor
+const longe = (c) => c.pesado && mapa.getZoom() < ZOOM_PESADO;
+
+function avisoMapa() {
+  const c = porId.get(estado.ativa);
+  const regs = [...imagens.values()];
+  let t = '';
+  if (c && !c.ogc) t = 'Esta camada não tem prévia no mapa';
+  else if (c && longe(c)) t = 'Escolha um estado ou aproxime o mapa para ver esta camada';
+  else if (regs.some((r) => r.situacao === 'carregando')) t = 'Carregando o mapa…';
+  else if (imagens.get(c?.id)?.situacao === 'falha') t = 'O servidor não respondeu à prévia. O download pode funcionar mesmo assim.';
+  $('aviso-mapa').hidden = !t;
+  $('aviso-mapa').textContent = t;
+}
+
+// Troca a imagem da camada quando a nova chega. O IBGE recusa pedidos em rajada, por isso a segunda tentativa.
+function pedirImagem(reg, c, url, limites, tentativa = 1) {
+  reg.pedido = url;
+  reg.situacao = 'carregando';
+  const atual = () => reg.pedido === url && imagens.get(c.id) === reg;
+  const nova = L.imageOverlay(url, limites, { zIndex: { poligono: 200, linha: 300, ponto: 400 }[c.geometria] });
+  nova.once('load', () => {
+    if (!atual()) return nova.remove();
+    reg.overlay?.remove();
+    reg.overlay = nova;
+    reg.situacao = 'pronta';
+    avisoMapa();
+  }).once('error', () => {
+    nova.remove();
+    if (!atual()) return;
+    if (tentativa < 3) return setTimeout(() => atual() && pedirImagem(reg, c, url, limites, tentativa + 1), 1500 * tentativa);
+    reg.overlay?.remove();
+    reg.overlay = null;
+    reg.situacao = 'falha';
+    avisoMapa();
+  }).addTo(mapa);
+}
+
+// Uma imagem por camada a cada movimento, em vez de dezenas de quadros: poupa os servidores públicos.
+function desenharMapa() {
+  const limites = mapa.getBounds();
+  const tam = mapa.getSize();
+  const visiveis = new Set([...estado.marcadas, estado.ativa].filter((id) => porId.get(id)?.ogc && !longe(porId.get(id))));
+  for (const [id, reg] of imagens) if (!visiveis.has(id)) { reg.overlay?.remove(); imagens.delete(id); }
+  if (tam.x && tam.y) {
+    for (const id of visiveis) {
+      const url = urlMapa(porId.get(id), limites, tam);
+      if (!imagens.has(id)) imagens.set(id, {});
+      if (imagens.get(id).pedido !== url) pedirImagem(imagens.get(id), porId.get(id), url, limites);
+    }
+  }
+  avisoMapa();
+}
+
+let esperaMapa;
+function agendarMapa() {
+  clearTimeout(esperaMapa);
+  esperaMapa = setTimeout(desenharMapa, 200);
+}
+
+function enquadrar() {
+  contorno?.remove();
+  contorno = null;
+  const t = estado.municipio ?? estado.uf;
+  let limites = BRASIL;
+  if (t) {
+    const [x1, y1, x2, y2] = t.bbox;
+    limites = [[y1, x1], [y2, x2]];
+    contorno = L.rectangle(limites, { color: '#17262b', weight: 1.5, dashArray: '6 5', fill: false, interactive: false }).addTo(mapa);
+  }
+  mapa.fitBounds(limites, { animate: false });
+}
+
+/* ---------- ações ---------- */
+
+function atualizar() {
+  sincronizarLista();
+  desenharDetalhe();
+  agendarMapa();
+  const n = estado.marcadas.size;
+  $('selecao').hidden = !n;
+  $('selecao-texto').textContent = `${n} ${n === 1 ? 'camada marcada' : 'camadas marcadas'}, ${nomeRecorte()}`;
+  const p = new URLSearchParams();
+  if (estado.ativa) p.set('camada', estado.ativa);
+  if (estado.uf) p.set('uf', estado.uf.sigla);
+  if (estado.municipio) p.set('mun', estado.municipio.codigo);
+  if (n) p.set('marcadas', [...estado.marcadas].join('.'));
+  history.replaceState(null, '', `#${p}`);
+}
+
+function ativar(id, abrirPainel) {
+  estado.ativa = id;
+  if (abrirPainel && matchMedia('(max-width:820px)').matches) {
+    document.body.classList.add('ver-painel');
+    scrollTo(0, 0);
+    mapa.invalidateSize();
+    enquadrar();
+  }
+  atualizar();
+}
+
+function marcar(ids, sim) {
+  for (const id of ids) estado.marcadas[sim ? 'add' : 'delete'](id);
+  atualizar();
+}
+
+function escolherUF(sigla) {
+  estado.uf = terr.ufs.find((u) => u.sigla === sigla) ?? null;
+  estado.municipio = null;
+  const campo = $('municipio');
+  campo.value = '';
+  campo.disabled = !estado.uf;
+  campo.placeholder = estado.uf ? 'Todos' : 'Escolha o estado';
+  $('uf').value = estado.uf?.sigla ?? '';
+  $('lista-municipios').replaceChildren(...terr.municipios.filter((m) => m[2] === sigla).map((m) => el('option', { value: m[1] })));
+}
+
+function escolherMunicipio(teste) {
+  const m = terr.municipios.find((x) => x[2] === estado.uf?.sigla && teste(x));
+  estado.municipio = m ? { codigo: m[0], nome: m[1], bbox: m[3] } : null;
+  if (m) $('municipio').value = m[1];
+}
+
+function abrirPacote() {
+  const camadas = cat.camadas.filter((c) => estado.marcadas.has(c.id));
+  const retangulo = camadas.some((c) => modoRecorte(c, recorte()) === 'retangulo');
+  $('pacote-recorte').textContent = `Recorte: ${nomeRecorte()}.${retangulo ? ' Onde diz “retângulo”, o arquivo traz também o que está em volta. Recorte no QGIS com a camada de municípios.' : ''}`;
+  $('pacote-lista').replaceChildren(...camadas.map((c) => {
+    const caixa = el('div', { className: 'links' });
+    const nota = el('small');
+    preencherLinks(c, caixa, nota, true);
+    return el('li', {}, el('div', {}, c.nome, el('small', { textContent: RESUMO[modoRecorte(c, recorte())](c) }), nota), caixa);
+  }));
+  $('pacote-refs').value = camadas.map((c) => referencia(c, cat.fontes[c.fonte])).sort((a, b) => a.localeCompare(b, 'pt')).join('\n\n');
+  $('pacote').showModal();
+}
+
+let relogio;
+async function copiar(texto, recado) {
+  try { await navigator.clipboard.writeText(texto); } catch { recado = 'O navegador bloqueou a cópia. Selecione o texto e copie manualmente.'; }
+  avisar(recado);
+}
+
+function avisar(texto) {
+  const r = $('recado');
+  ($('pacote').open ? $('pacote') : document.body).append(r);
+  r.textContent = texto;
+  r.hidden = false;
+  clearTimeout(relogio);
+  relogio = setTimeout(() => { r.hidden = true; }, 4500);
+}
+
+/* ---------- início ---------- */
+
+function ligarEventos() {
+  $('filtros').addEventListener('submit', (e) => e.preventDefault());
+  $('busca').addEventListener('input', (e) => {
+    estado.texto = e.target.value.trim();
+    document.body.classList.remove('ver-painel');
+    desenharLista();
+    sincronizarLista();
+  });
+  $('uf').addEventListener('change', (e) => { escolherUF(e.target.value); enquadrar(); atualizar(); });
+  $('municipio').addEventListener('change', (e) => {
+    const nome = normalizar(e.target.value);
+    escolherMunicipio((m) => normalizar(m[1]) === nome);
+    if (nome && !estado.municipio) avisar(`Não há município “${e.target.value}” em ${estado.uf.nome}`);
+    enquadrar();
+    atualizar();
+  });
+  $('voltar').addEventListener('click', () => document.body.classList.remove('ver-painel'));
+  $('limpar').addEventListener('click', () => marcar([...estado.marcadas], false));
+  $('abrir-pacote').addEventListener('click', abrirPacote);
+  $('fechar-pacote').addEventListener('click', () => $('pacote').close());
+  $('copiar-refs').addEventListener('click', () => copiar($('pacote-refs').value, 'Referências copiadas'));
+  mapa.on('moveend', agendarMapa);
+  // A barra de seleção e a tela do celular mudam o tamanho do mapa sem redimensionar a janela.
+  new ResizeObserver(() => mapa.invalidateSize({ animate: false })).observe($('mapa'));
+}
+
+async function iniciar() {
+  [cat, terr, status] = await Promise.all([ler('catalogo'), ler('territorios'), ler('status').catch(() => ({}))]);
+  for (const c of cat.camadas) porId.set(c.id, c);
+  $('uf').append(...terr.ufs.map((u) => el('option', { value: u.sigla, textContent: u.nome })));
+  $('kits').append(...cat.kits.map((k, i) => {
+    const b = botao(k.nome, () => marcar(k.camadas, b.getAttribute('aria-pressed') !== 'true'));
+    b.dataset.i = i;
+    return b;
+  }));
+  mapa = L.map('mapa', { zoomSnap: 0.25, minZoom: 3 });
+  mapa.attributionControl.setPrefix(false);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, opacity: 0.55, attribution: '© colaboradores do OpenStreetMap' }).addTo(mapa);
+
+  const p = new URLSearchParams(location.hash.slice(1));
+  if (p.get('uf')) escolherUF(p.get('uf'));
+  if (p.get('mun')) escolherMunicipio((m) => m[0] === p.get('mun'));
+  for (const id of (p.get('marcadas') ?? '').split('.')) if (porId.has(id)) estado.marcadas.add(id);
+  estado.ativa = porId.has(p.get('camada')) ? p.get('camada') : 'biomas';
+  enquadrar();
+  ligarEventos();
+  desenharLista();
+  atualizar();
+}
+
+iniciar().catch((e) => {
+  console.error(e);
+  $('contagem').textContent = 'Não foi possível carregar o catálogo. Recarregue a página.';
+});

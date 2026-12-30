@@ -1,0 +1,1464 @@
+{
+ "temas": [
+  {
+   "id": "limites",
+   "nome": "Limites territoriais"
+  },
+  {
+   "id": "base",
+   "nome": "Base cartográfica"
+  },
+  {
+   "id": "agua",
+   "nome": "Água e bacias"
+  },
+  {
+   "id": "fisico",
+   "nome": "Meio físico"
+  },
+  {
+   "id": "biotico",
+   "nome": "Vegetação e biomas"
+  },
+  {
+   "id": "protegidas",
+   "nome": "Áreas protegidas"
+  },
+  {
+   "id": "desmatamento",
+   "nome": "Desmatamento e embargos"
+  },
+  {
+   "id": "fundiario",
+   "nome": "Uso fundiário e mineração"
+  }
+ ],
+ "kits": [
+  {
+   "id": "localizacao",
+   "nome": "Mapa de localização",
+   "camadas": [
+    "uf",
+    "municipios",
+    "cidades",
+    "areas-edificadas",
+    "rodovias",
+    "drenagem"
+   ]
+  },
+  {
+   "id": "meio-fisico",
+   "nome": "Meio físico",
+   "camadas": [
+    "geologia",
+    "falhas",
+    "geomorfologia",
+    "pedologia",
+    "clima",
+    "drenagem"
+   ]
+  },
+  {
+   "id": "hidrografia",
+   "nome": "Bacia hidrográfica",
+   "camadas": [
+    "rh-macro",
+    "rh-meso",
+    "rh-micro",
+    "ottobacias",
+    "drenagem",
+    "massas-dagua"
+   ]
+  },
+  {
+   "id": "biotico",
+   "nome": "Vegetação e fauna",
+   "camadas": [
+    "biomas",
+    "vegetacao",
+    "ucs",
+    "areas-prioritarias",
+    "ramsar"
+   ]
+  },
+  {
+   "id": "restricoes",
+   "nome": "Restrições para licenciamento",
+   "camadas": [
+    "ucs",
+    "terras-indigenas",
+    "quilombolas",
+    "sitios-arqueologicos",
+    "cavernas",
+    "embargos-ibama",
+    "mineracao"
+   ]
+  }
+ ],
+ "fontes": {
+  "ibge": {
+   "sigla": "IBGE",
+   "nome": "Instituto Brasileiro de Geografia e Estatística",
+   "local": "Rio de Janeiro"
+  },
+  "ana": {
+   "sigla": "ANA",
+   "nome": "Agência Nacional de Águas e Saneamento Básico",
+   "local": "Brasília, DF"
+  },
+  "mma": {
+   "sigla": "MMA",
+   "nome": "Ministério do Meio Ambiente e Mudança do Clima",
+   "local": "Brasília, DF"
+  },
+  "icmbio": {
+   "sigla": "ICMBio",
+   "nome": "Instituto Chico Mendes de Conservação da Biodiversidade",
+   "local": "Brasília, DF"
+  },
+  "funai": {
+   "sigla": "Funai",
+   "nome": "Fundação Nacional dos Povos Indígenas",
+   "local": "Brasília, DF"
+  },
+  "iphan": {
+   "sigla": "Iphan",
+   "nome": "Instituto do Patrimônio Histórico e Artístico Nacional",
+   "local": "Brasília, DF"
+  },
+  "inpe": {
+   "sigla": "INPE",
+   "nome": "Instituto Nacional de Pesquisas Espaciais",
+   "local": "São José dos Campos"
+  },
+  "ibama": {
+   "sigla": "Ibama",
+   "nome": "Instituto Brasileiro do Meio Ambiente e dos Recursos Naturais Renováveis",
+   "local": "Brasília, DF"
+  },
+  "anm": {
+   "sigla": "ANM",
+   "nome": "Agência Nacional de Mineração",
+   "local": "Brasília, DF"
+  },
+  "sfb": {
+   "sigla": "SFB",
+   "nome": "Serviço Florestal Brasileiro",
+   "local": "Brasília, DF"
+  },
+  "incra": {
+   "sigla": "Incra",
+   "nome": "Instituto Nacional de Colonização e Reforma Agrária",
+   "local": "Brasília, DF"
+  }
+ },
+ "camadas": [
+  {
+   "id": "uf",
+   "nome": "Unidades da Federação",
+   "tema": "limites",
+   "fonte": "ibge",
+   "geometria": "poligono",
+   "cor": "#5b6770",
+   "descricao": "Limites dos 26 estados e do Distrito Federal, malha de 2025.",
+   "pagina": "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/15774-malhas.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CGMAT:qg_2025_020_uf_agreg",
+    "uf": {
+     "campo": "cd_uf",
+     "modo": "codigo"
+    },
+    "sempreUF": true
+   },
+   "ano": 2025,
+   "tags": [
+    "estado",
+    "divisa"
+   ]
+  },
+  {
+   "id": "municipios",
+   "nome": "Municípios",
+   "tema": "limites",
+   "fonte": "ibge",
+   "geometria": "poligono",
+   "cor": "#8a6d3b",
+   "descricao": "Limites municipais de 2025, com código do IBGE e área em km².",
+   "pagina": "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/15774-malhas.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CGMAT:qg_2025_030_munic",
+    "uf": {
+     "campo": "sigla_uf",
+     "modo": "igual"
+    },
+    "municipio": {
+     "campo": "cd_mun"
+    }
+   },
+   "ano": 2025,
+   "tags": [
+    "cidade",
+    "divisa",
+    "limite municipal"
+   ]
+  },
+  {
+   "id": "regioes-imediatas",
+   "nome": "Regiões geográficas imediatas",
+   "tema": "limites",
+   "fonte": "ibge",
+   "geometria": "poligono",
+   "cor": "#a07fa8",
+   "descricao": "Agrupamentos de municípios que substituíram as microrregiões.",
+   "pagina": "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/15774-malhas.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CGMAT:qg_2025_110_reggeogimed_agreg"
+   },
+   "ano": 2025,
+   "tags": [
+    "microrregião"
+   ]
+  },
+  {
+   "id": "amazonia-legal",
+   "nome": "Amazônia Legal",
+   "tema": "limites",
+   "fonte": "ibge",
+   "geometria": "poligono",
+   "cor": "#2f7d4f",
+   "descricao": "Limite da Amazônia Legal, base para a reserva legal de 80%, 35% ou 20% do Código Florestal.",
+   "pagina": "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/15774-malhas.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CGMAT:pbqg22_15_LimAmazoniaLegal"
+   },
+   "ano": 2022,
+   "tags": [
+    "reserva legal",
+    "código florestal"
+   ]
+  },
+  {
+   "id": "matopiba",
+   "nome": "Matopiba",
+   "tema": "limites",
+   "fonte": "ibge",
+   "geometria": "poligono",
+   "cor": "#c08a2d",
+   "descricao": "Região de expansão agrícola no Maranhão, Tocantins, Piauí e Bahia.",
+   "pagina": "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/15774-malhas.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CGMAT:qg_2025_190_matopiba_agreg"
+   },
+   "ano": 2025,
+   "tags": [
+    "cerrado",
+    "agricultura"
+   ]
+  },
+  {
+   "id": "semiarido",
+   "nome": "Semiárido",
+   "tema": "limites",
+   "fonte": "ibge",
+   "geometria": "poligono",
+   "cor": "#cf7a3c",
+   "descricao": "Delimitação oficial do Semiárido brasileiro.",
+   "pagina": "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/15774-malhas.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CGMAT:qg_2025_080_semiarido_agreg"
+   },
+   "ano": 2025,
+   "tags": [
+    "caatinga",
+    "seca"
+   ]
+  },
+  {
+   "id": "cidades",
+   "nome": "Sedes municipais",
+   "tema": "base",
+   "fonte": "ibge",
+   "geometria": "ponto",
+   "cor": "#222222",
+   "descricao": "Ponto da sede de cada município.",
+   "pagina": "https://www.ibge.gov.br/geociencias/cartas-e-mapas/bases-cartograficas-continuas/15759-brasil.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CCAR:BC250_2025_lml_cidade_p"
+   },
+   "ano": 2025,
+   "escala": "1:250.000",
+   "tags": [
+    "cidade",
+    "localidade"
+   ]
+  },
+  {
+   "id": "areas-edificadas",
+   "nome": "Áreas densamente edificadas",
+   "tema": "base",
+   "fonte": "ibge",
+   "geometria": "poligono",
+   "cor": "#9b5b62",
+   "descricao": "Manchas urbanas da base cartográfica contínua.",
+   "pagina": "https://www.ibge.gov.br/geociencias/cartas-e-mapas/bases-cartograficas-continuas/15759-brasil.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CCAR:BC250_2025_lml_area_densamente_edificada_a"
+   },
+   "ano": 2025,
+   "escala": "1:250.000",
+   "tags": [
+    "área urbana",
+    "mancha urbana"
+   ]
+  },
+  {
+   "id": "rodovias",
+   "nome": "Rodovias",
+   "tema": "base",
+   "fonte": "ibge",
+   "geometria": "linha",
+   "cor": "#b3312c",
+   "descricao": "Trechos rodoviários com jurisdição, pavimentação e sigla.",
+   "pagina": "https://www.ibge.gov.br/geociencias/cartas-e-mapas/bases-cartograficas-continuas/15759-brasil.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CCAR:BC250_2025_rod_trecho_rodoviario_l"
+   },
+   "ano": 2025,
+   "escala": "1:250.000",
+   "pesado": true,
+   "tags": [
+    "estrada",
+    "acesso",
+    "BR",
+    "transporte"
+   ]
+  },
+  {
+   "id": "ferrovias",
+   "nome": "Ferrovias",
+   "tema": "base",
+   "fonte": "ibge",
+   "geometria": "linha",
+   "cor": "#444444",
+   "descricao": "Trechos ferroviários, com bitola e situação.",
+   "pagina": "https://www.ibge.gov.br/geociencias/cartas-e-mapas/bases-cartograficas-continuas/15759-brasil.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CCAR:BC250_2025_fer_trecho_ferroviario_l"
+   },
+   "ano": 2025,
+   "escala": "1:250.000",
+   "tags": [
+    "trem",
+    "transporte"
+   ]
+  },
+  {
+   "id": "linhas-energia",
+   "nome": "Linhas de transmissão",
+   "tema": "base",
+   "fonte": "ibge",
+   "geometria": "linha",
+   "cor": "#7a4fa3",
+   "descricao": "Trechos de transmissão de energia elétrica.",
+   "pagina": "https://www.ibge.gov.br/geociencias/cartas-e-mapas/bases-cartograficas-continuas/15759-brasil.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CCAR:BC250_2025_enc_trecho_energia_l"
+   },
+   "ano": 2025,
+   "escala": "1:250.000",
+   "tags": [
+    "energia",
+    "infraestrutura"
+   ]
+  },
+  {
+   "id": "hidreletricas",
+   "nome": "Hidrelétricas",
+   "tema": "base",
+   "fonte": "ibge",
+   "geometria": "ponto",
+   "cor": "#2456a6",
+   "descricao": "Usinas hidrelétricas com potência e situação.",
+   "pagina": "https://www.ibge.gov.br/geociencias/cartas-e-mapas/bases-cartograficas-continuas/15759-brasil.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CCAR:BC250_2025_enc_hidreletrica_p"
+   },
+   "ano": 2025,
+   "escala": "1:250.000",
+   "tags": [
+    "UHE",
+    "PCH",
+    "energia",
+    "barragem"
+   ]
+  },
+  {
+   "id": "pontos-cotados",
+   "nome": "Pontos cotados",
+   "tema": "base",
+   "fonte": "ibge",
+   "geometria": "ponto",
+   "cor": "#8a5a2b",
+   "descricao": "Pontos com altitude, para apoio altimétrico.",
+   "pagina": "https://www.ibge.gov.br/geociencias/cartas-e-mapas/bases-cartograficas-continuas/15759-brasil.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CCAR:BC250_2025_rel_ponto_cotado_altimetrico_p"
+   },
+   "ano": 2025,
+   "escala": "1:250.000",
+   "pesado": true,
+   "tags": [
+    "altitude",
+    "altimetria",
+    "relevo"
+   ]
+  },
+  {
+   "id": "drenagem",
+   "nome": "Rios e córregos",
+   "tema": "agua",
+   "fonte": "ibge",
+   "geometria": "linha",
+   "cor": "#1f78b4",
+   "descricao": "Trechos de drenagem da base cartográfica contínua.",
+   "pagina": "https://www.ibge.gov.br/geociencias/cartas-e-mapas/bases-cartograficas-continuas/15759-brasil.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CCAR:BC250_2025_hid_trecho_drenagem_l"
+   },
+   "ano": 2025,
+   "escala": "1:250.000",
+   "pesado": true,
+   "tags": [
+    "hidrografia",
+    "rio",
+    "córrego",
+    "APP",
+    "drenagem"
+   ]
+  },
+  {
+   "id": "massas-dagua",
+   "nome": "Lagos, represas e rios largos",
+   "tema": "agua",
+   "fonte": "ibge",
+   "geometria": "poligono",
+   "cor": "#4a9fd0",
+   "descricao": "Massas d’água representadas por área.",
+   "pagina": "https://www.ibge.gov.br/geociencias/cartas-e-mapas/bases-cartograficas-continuas/15759-brasil.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CCAR:BC250_2025_hid_massa_dagua_a"
+   },
+   "ano": 2025,
+   "escala": "1:250.000",
+   "pesado": true,
+   "tags": [
+    "hidrografia",
+    "reservatório",
+    "lago",
+    "massa d'água"
+   ]
+  },
+  {
+   "id": "areas-inundaveis",
+   "nome": "Terrenos sujeitos a inundação",
+   "tema": "agua",
+   "fonte": "ibge",
+   "geometria": "poligono",
+   "cor": "#7fb8c9",
+   "descricao": "Áreas alagáveis, com periodicidade quando informada.",
+   "pagina": "https://www.ibge.gov.br/geociencias/cartas-e-mapas/bases-cartograficas-continuas/15759-brasil.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CCAR:BC250_2025_hid_terreno_sujeito_inundacao_a"
+   },
+   "ano": 2025,
+   "escala": "1:250.000",
+   "tags": [
+    "várzea",
+    "alagado",
+    "risco"
+   ]
+  },
+  {
+   "id": "rh-macro",
+   "nome": "Macrorregiões hidrográficas",
+   "tema": "agua",
+   "fonte": "ibge",
+   "geometria": "poligono",
+   "cor": "#16558f",
+   "descricao": "12 regiões da Divisão Hidrográfica Nacional. Produto conjunto de IBGE e ANA.",
+   "pagina": "https://metadados.snirh.gov.br/geonetwork/srv/api/records/fb87343a-cc52-4a36-b6c5-1fe05f4fe98c",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CREN:macro_RH"
+   },
+   "escala": "1:250.000",
+   "tags": [
+    "bacia",
+    "região hidrográfica",
+    "DHN",
+    "ANA"
+   ]
+  },
+  {
+   "id": "rh-meso",
+   "nome": "Mesorregiões hidrográficas",
+   "tema": "agua",
+   "fonte": "ibge",
+   "geometria": "poligono",
+   "cor": "#2f74ae",
+   "descricao": "Segundo nível da Divisão Hidrográfica Nacional. Produto conjunto de IBGE e ANA.",
+   "pagina": "https://metadados.snirh.gov.br/geonetwork/srv/api/records/fb87343a-cc52-4a36-b6c5-1fe05f4fe98c",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CREN:meso_RH"
+   },
+   "escala": "1:250.000",
+   "tags": [
+    "bacia",
+    "região hidrográfica",
+    "DHN",
+    "ANA"
+   ]
+  },
+  {
+   "id": "rh-micro",
+   "nome": "Microrregiões hidrográficas",
+   "tema": "agua",
+   "fonte": "ibge",
+   "geometria": "poligono",
+   "cor": "#5b95c6",
+   "descricao": "Nível mais detalhado da Divisão Hidrográfica Nacional, útil para situar a bacia do projeto. Produto conjunto de IBGE e ANA.",
+   "pagina": "https://metadados.snirh.gov.br/geonetwork/srv/api/records/fb87343a-cc52-4a36-b6c5-1fe05f4fe98c",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CREN:micro_RH"
+   },
+   "escala": "1:250.000",
+   "tags": [
+    "bacia",
+    "região hidrográfica",
+    "DHN",
+    "ANA"
+   ]
+  },
+  {
+   "id": "ottobacias",
+   "nome": "Bacias ottocodificadas (níveis 1 a 7)",
+   "tema": "agua",
+   "fonte": "ana",
+   "geometria": "poligono",
+   "cor": "#0f6f7c",
+   "descricao": "Bacias da base hidrográfica da ANA pelo método de Otto Pfafstetter. Quanto maior o nível, menor a bacia.",
+   "pagina": "https://metadados.snirh.gov.br/geonetwork/srv/api/records/b228d007-6d68-46e5-b30d-a1e191b2b21f",
+   "arquivos": [
+    {
+     "rotulo": "Nível 1",
+     "url": "https://metadados.snirh.gov.br/files/0c698205-6b59-48dc-8b5e-a58a5dfcc989/geoft_bho_ach_otto_nivel_01.gpkg"
+    },
+    {
+     "rotulo": "Nível 2",
+     "url": "https://metadados.snirh.gov.br/files/0c698205-6b59-48dc-8b5e-a58a5dfcc989/geoft_bho_ach_otto_nivel_02.gpkg"
+    },
+    {
+     "rotulo": "Nível 3",
+     "url": "https://metadados.snirh.gov.br/files/0c698205-6b59-48dc-8b5e-a58a5dfcc989/geoft_bho_ach_otto_nivel_03.gpkg"
+    },
+    {
+     "rotulo": "Nível 4",
+     "url": "https://metadados.snirh.gov.br/files/0c698205-6b59-48dc-8b5e-a58a5dfcc989/geoft_bho_ach_otto_nivel_04.gpkg"
+    },
+    {
+     "rotulo": "Nível 5",
+     "url": "https://metadados.snirh.gov.br/files/0c698205-6b59-48dc-8b5e-a58a5dfcc989/geoft_bho_ach_otto_nivel_05.gpkg"
+    },
+    {
+     "rotulo": "Nível 6",
+     "url": "https://metadados.snirh.gov.br/files/0c698205-6b59-48dc-8b5e-a58a5dfcc989/geoft_bho_ach_otto_nivel_06.gpkg"
+    },
+    {
+     "rotulo": "Nível 7",
+     "url": "https://metadados.snirh.gov.br/files/0c698205-6b59-48dc-8b5e-a58a5dfcc989/geoft_bho_ach_otto_nivel_07.gpkg"
+    }
+   ],
+   "formato": "GeoPackage",
+   "tags": [
+    "otto",
+    "BHO",
+    "microbacia",
+    "sub-bacia"
+   ],
+   "observacao": "Vem em GeoPackage (.gpkg), que o QGIS abre direto. Para virar shapefile: botão direito na camada, Exportar."
+  },
+  {
+   "id": "bho250",
+   "nome": "Base hidrográfica ottocodificada (BHO250)",
+   "tema": "agua",
+   "fonte": "ana",
+   "geometria": "linha",
+   "cor": "#0b5f8a",
+   "descricao": "Rede de drenagem topologicamente conectada, usada na gestão de recursos hídricos e na outorga.",
+   "pagina": "https://metadados.snirh.gov.br/geonetwork/srv/api/records/0f57c8a0-6a0f-4283-8ce3-114ba904b9fe",
+   "arquivos": [
+    {
+     "rotulo": "Trechos de drenagem",
+     "url": "https://metadados.snirh.gov.br/files/0f57c8a0-6a0f-4283-8ce3-114ba904b9fe/geoft_bho_trecho_drenagem.gpkg"
+    },
+    {
+     "rotulo": "Cursos d’água",
+     "url": "https://metadados.snirh.gov.br/files/0f57c8a0-6a0f-4283-8ce3-114ba904b9fe/geoft_bho_curso_dagua.gpkg"
+    },
+    {
+     "rotulo": "Áreas de contribuição",
+     "url": "https://metadados.snirh.gov.br/files/0f57c8a0-6a0f-4283-8ce3-114ba904b9fe/geoft_bho_area_drenagem.gpkg"
+    }
+   ],
+   "escala": "1:250.000",
+   "formato": "GeoPackage",
+   "tags": [
+    "rio",
+    "outorga",
+    "drenagem"
+   ],
+   "observacao": "Arquivos nacionais grandes, em GeoPackage (.gpkg)."
+  },
+  {
+   "id": "pedologia",
+   "nome": "Solos",
+   "tema": "fisico",
+   "fonte": "ibge",
+   "geometria": "poligono",
+   "cor": "#b5703c",
+   "descricao": "Classes de solo pelo Sistema Brasileiro de Classificação, com textura, relevo e erosão.",
+   "pagina": "https://www.ibge.gov.br/geociencias/informacoes-ambientais/pedologia/23382-banco-de-informacoes-ambientais.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "BDIA:pedo_area"
+   },
+   "escala": "1:250.000",
+   "pesado": true,
+   "tags": [
+    "pedologia",
+    "solo",
+    "latossolo",
+    "erosão"
+   ]
+  },
+  {
+   "id": "geologia",
+   "nome": "Geologia",
+   "tema": "fisico",
+   "fonte": "ibge",
+   "geometria": "poligono",
+   "cor": "#c0567a",
+   "descricao": "Unidades geológicas, litologias e idade.",
+   "pagina": "https://www.ibge.gov.br/geociencias/informacoes-ambientais/pedologia/23382-banco-de-informacoes-ambientais.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "BDIA:geol_area"
+   },
+   "escala": "1:250.000",
+   "pesado": true,
+   "tags": [
+    "litologia",
+    "rocha",
+    "formação"
+   ]
+  },
+  {
+   "id": "falhas",
+   "nome": "Falhas geológicas",
+   "tema": "fisico",
+   "fonte": "ibge",
+   "geometria": "linha",
+   "cor": "#5a2a3c",
+   "descricao": "Falhas mapeadas na base contínua de geologia.",
+   "pagina": "https://www.ibge.gov.br/geociencias/informacoes-ambientais/pedologia/23382-banco-de-informacoes-ambientais.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "BDIA:geol_linha_falha"
+   },
+   "escala": "1:250.000",
+   "tags": [
+    "estrutural",
+    "lineamento"
+   ]
+  },
+  {
+   "id": "geomorfologia",
+   "nome": "Geomorfologia",
+   "tema": "fisico",
+   "fonte": "ibge",
+   "geometria": "poligono",
+   "cor": "#a58b4a",
+   "descricao": "Domínios, regiões e unidades geomorfológicas, com dissecação do relevo.",
+   "pagina": "https://www.ibge.gov.br/geociencias/informacoes-ambientais/pedologia/23382-banco-de-informacoes-ambientais.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "BDIA:geom_area"
+   },
+   "escala": "1:250.000",
+   "pesado": true,
+   "tags": [
+    "relevo",
+    "dissecação"
+   ]
+  },
+  {
+   "id": "relevo",
+   "nome": "Compartimentos de relevo",
+   "tema": "fisico",
+   "fonte": "ibge",
+   "geometria": "poligono",
+   "cor": "#8c7a55",
+   "descricao": "Planaltos, planícies, depressões, serras e demais compartimentos.",
+   "pagina": "https://metadadosgeo.ibge.gov.br/geonetwork_ibge/srv/por/catalog.search",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CREN:GM_COMP_RELE"
+   },
+   "tags": [
+    "planalto",
+    "depressão",
+    "geomorfologia"
+   ]
+  },
+  {
+   "id": "clima",
+   "nome": "Climas do Brasil",
+   "tema": "fisico",
+   "fonte": "ibge",
+   "geometria": "poligono",
+   "cor": "#d99a2b",
+   "descricao": "Zonas climáticas por temperatura e meses secos.",
+   "pagina": "https://metadadosgeo.ibge.gov.br/geonetwork_ibge/srv/por/catalog.search",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CREN:clima_5000"
+   },
+   "escala": "1:5.000.000",
+   "tags": [
+    "clima",
+    "temperatura",
+    "umidade"
+   ],
+   "observacao": "Está em WGS 84, não em SIRGAS 2000."
+  },
+  {
+   "id": "potencialidade-agricola",
+   "nome": "Potencialidade agrícola das terras",
+   "tema": "fisico",
+   "fonte": "ibge",
+   "geometria": "poligono",
+   "cor": "#6f8f3a",
+   "descricao": "Aptidão natural dos solos para a agricultura.",
+   "pagina": "https://www.ibge.gov.br/geociencias/informacoes-ambientais/pedologia/24252-macrocaracterizacao-dos-recursos-naturais-do-brasil.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CREN:potencialidade_agricola"
+   },
+   "ano": 2022,
+   "escala": "1:250.000",
+   "pesado": true,
+   "tags": [
+    "aptidão",
+    "agricultura",
+    "solo"
+   ]
+  },
+  {
+   "id": "biomas",
+   "nome": "Biomas",
+   "tema": "biotico",
+   "fonte": "ibge",
+   "geometria": "poligono",
+   "cor": "#3c8d4e",
+   "descricao": "Limites dos seis biomas brasileiros.",
+   "pagina": "https://www.ibge.gov.br/geociencias/informacoes-ambientais/vegetacao/15842-biomas.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CREN:lm_bioma_250"
+   },
+   "ano": 2019,
+   "escala": "1:250.000",
+   "tags": [
+    "cerrado",
+    "amazônia",
+    "caatinga",
+    "mata atlântica",
+    "pampa",
+    "pantanal"
+   ]
+  },
+  {
+   "id": "vegetacao",
+   "nome": "Vegetação",
+   "tema": "biotico",
+   "fonte": "ibge",
+   "geometria": "poligono",
+   "cor": "#2c6b3a",
+   "descricao": "Fitofisionomias pelo Sistema Fitogeográfico Brasileiro, incluindo áreas antropizadas.",
+   "pagina": "https://www.ibge.gov.br/geociencias/informacoes-ambientais/pedologia/23382-banco-de-informacoes-ambientais.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "BDIA:vege_area"
+   },
+   "escala": "1:250.000",
+   "pesado": true,
+   "tags": [
+    "fitofisionomia",
+    "floresta",
+    "savana",
+    "cobertura vegetal"
+   ]
+  },
+  {
+   "id": "dominios-naturais",
+   "nome": "Domínios naturais dos biomas",
+   "tema": "biotico",
+   "fonte": "ibge",
+   "geometria": "poligono",
+   "cor": "#6aa66f",
+   "descricao": "Subdivisão dos biomas em domínios naturais.",
+   "pagina": "https://metadadosgeo.ibge.gov.br/geonetwork_ibge/srv/por/catalog.search",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CREN:dominios_naturais_v2025"
+   },
+   "ano": 2025,
+   "tags": [
+    "bioma",
+    "ecorregião"
+   ]
+  },
+  {
+   "id": "areas-prioritarias",
+   "nome": "Áreas prioritárias para a biodiversidade",
+   "tema": "biotico",
+   "fonte": "mma",
+   "geometria": "poligono",
+   "cor": "#94a83a",
+   "descricao": "Áreas prioritárias para conservação, uso sustentável e repartição de benefícios, por bioma.",
+   "pagina": "https://dados.mma.gov.br/dataset/areas_prioritarias",
+   "arquivos": [
+    {
+     "rotulo": "Amazônia",
+     "url": "https://dados.mma.gov.br/dataset/f0dde837-8db0-4221-989f-45944c1f09ee/resource/bc2524d7-a28f-4daa-acc8-09d5b919ae4c/download/shape_amazonia.zip"
+    },
+    {
+     "rotulo": "Cerrado e Pantanal",
+     "url": "https://dados.mma.gov.br/dataset/f0dde837-8db0-4221-989f-45944c1f09ee/resource/36b01354-3c8d-4e4f-b739-72d3bd12a872/download/shape_cerrado_pantanal.zip"
+    },
+    {
+     "rotulo": "Caatinga",
+     "url": "https://dados.mma.gov.br/dataset/f0dde837-8db0-4221-989f-45944c1f09ee/resource/b489eadd-5fb5-409b-ad3a-c5db21939b1a/download/shape_caatinga.zip"
+    },
+    {
+     "rotulo": "Mata Atlântica",
+     "url": "https://dados.mma.gov.br/dataset/f0dde837-8db0-4221-989f-45944c1f09ee/resource/08686e45-53c3-4816-b598-245fa34c5bf7/download/shape_mataatlantica.zip"
+    },
+    {
+     "rotulo": "Pampa",
+     "url": "https://dados.mma.gov.br/dataset/f0dde837-8db0-4221-989f-45944c1f09ee/resource/c837f290-94ca-435a-82e3-527712d8e611/download/shape_pampa.zip"
+    },
+    {
+     "rotulo": "Zona costeira e marinha",
+     "url": "https://dados.mma.gov.br/dataset/f0dde837-8db0-4221-989f-45944c1f09ee/resource/1bd833e0-64b6-4090-a9a6-ca5e60a0b9c7/download/shape_zcm.zip"
+    }
+   ],
+   "tags": [
+    "APCB",
+    "conservação",
+    "probio"
+   ]
+  },
+  {
+   "id": "manguezais",
+   "nome": "Manguezais",
+   "tema": "biotico",
+   "fonte": "ibama",
+   "geometria": "poligono",
+   "cor": "#3f7f6b",
+   "descricao": "Áreas de manguezal, que são de preservação permanente pelo Código Florestal.",
+   "pagina": "https://pamgia.ibama.gov.br/geoservicos/",
+   "arquivos": [
+    {
+     "rotulo": "Brasil",
+     "url": "https://pamgia.ibama.gov.br/geoservicos/arquivos/veg_mangue_a.zip"
+    }
+   ],
+   "tags": [
+    "mangue",
+    "APP",
+    "litoral",
+    "costeiro"
+   ]
+  },
+  {
+   "id": "ucs",
+   "nome": "Unidades de conservação (todas as esferas)",
+   "tema": "protegidas",
+   "fonte": "mma",
+   "geometria": "poligono",
+   "cor": "#1f7a3d",
+   "descricao": "Parques, APAs, reservas e demais UCs federais, estaduais, municipais e particulares do CNUC.",
+   "pagina": "https://dados.mma.gov.br/dataset/unidadesdeconservacao",
+   "arquivos": [
+    {
+     "rotulo": "Agosto de 2025",
+     "url": "https://dados.mma.gov.br/dataset/44b6dc8a-dc82-4a84-8d95-1b0da7c85dac/resource/6ba9a557-87e8-4882-acb7-b3e0f0ea192d/download/shp_cnuc_2025_08.zip"
+    },
+    {
+     "rotulo": "Março de 2025",
+     "url": "https://dados.mma.gov.br/dataset/44b6dc8a-dc82-4a84-8d95-1b0da7c85dac/resource/20327e02-d4fe-4a1b-bd12-e381ab461d97/download/shp_cnuc_2025_03.zip"
+    }
+   ],
+   "ano": 2025,
+   "tags": [
+    "UC",
+    "CNUC",
+    "parque",
+    "APA",
+    "RPPN",
+    "SNUC"
+   ],
+   "observacao": "O MMA publicou a versão de julho de 2026 em um link do SharePoint. Ela está na página da fonte."
+  },
+  {
+   "id": "ucs-federais",
+   "nome": "Unidades de conservação federais",
+   "tema": "protegidas",
+   "fonte": "icmbio",
+   "geometria": "poligono",
+   "cor": "#2f9e55",
+   "descricao": "Limites oficiais das UCs geridas pelo ICMBio, atualizados em 22/12/2026.",
+   "pagina": "https://www.gov.br/icmbio/pt-br/dados-icmbio/dados_geoespaciais/mapa-tematico-e-dados-geoestatisticos-das-unidades-de-conservacao-federais",
+   "arquivos": [
+    {
+     "rotulo": "Todas as UCs federais",
+     "url": "https://www.gov.br/icmbio/pt-br/dados-icmbio/dados_geoespaciais/mapa-tematico-e-dados-geoestatisticos-das-unidades-de-conservacao-federais/limite_ucs_federais_22122026.zip"
+    }
+   ],
+   "ano": 2026,
+   "tags": [
+    "UC",
+    "parque nacional",
+    "ESEC",
+    "REBIO"
+   ]
+  },
+  {
+   "id": "terras-indigenas",
+   "nome": "Terras indígenas",
+   "tema": "protegidas",
+   "fonte": "funai",
+   "geometria": "poligono",
+   "cor": "#c2552d",
+   "descricao": "Polígonos das terras indígenas, com fase do processo e etnia.",
+   "pagina": "https://www.gov.br/funai/pt-br/atuacao/terras-indigenas/geoprocessamento-e-mapas",
+   "ogc": {
+    "base": "https://geoserver.funai.gov.br/geoserver/Funai/ows",
+    "camada": "Funai:tis_poligonais",
+    "uf": {
+     "campo": "uf_sigla",
+     "modo": "contem"
+    }
+   },
+   "tags": [
+    "TI",
+    "indígena",
+    "consulta prévia"
+   ]
+  },
+  {
+   "id": "aldeias",
+   "nome": "Aldeias indígenas",
+   "tema": "protegidas",
+   "fonte": "funai",
+   "geometria": "ponto",
+   "cor": "#d9824f",
+   "descricao": "Localização das aldeias cadastradas pela Funai.",
+   "pagina": "https://www.gov.br/funai/pt-br/atuacao/terras-indigenas/geoprocessamento-e-mapas",
+   "ogc": {
+    "base": "https://geoserver.funai.gov.br/geoserver/Funai/ows",
+    "camada": "Funai:aldeias_pontos"
+   },
+   "tags": [
+    "TI",
+    "indígena"
+   ]
+  },
+  {
+   "id": "quilombolas",
+   "nome": "Territórios quilombolas",
+   "tema": "protegidas",
+   "fonte": "ibge",
+   "geometria": "poligono",
+   "cor": "#8f4a86",
+   "descricao": "Territórios oficialmente delimitados, na versão usada no Censo 2022.",
+   "pagina": "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/malhas-territoriais/15774-malhas.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CGMAT:qg_2022_620_territorioquilombola__v02",
+    "uf": {
+     "campo": "sg_uf",
+     "modo": "contem"
+    }
+   },
+   "ano": 2022,
+   "tags": [
+    "quilombo",
+    "comunidade tradicional",
+    "Incra"
+   ]
+  },
+  {
+   "id": "sitios-arqueologicos",
+   "nome": "Sítios arqueológicos",
+   "tema": "protegidas",
+   "fonte": "iphan",
+   "geometria": "ponto",
+   "cor": "#7b4b2a",
+   "descricao": "Sítios georreferenciados do cadastro do Iphan.",
+   "pagina": "https://www.gov.br/iphan/pt-br/patrimonio-cultural/patrimonio-arqueologico/cadastro-de-sitios-arqueologicos",
+   "ogc": {
+    "base": "https://geoserver.iphan.gov.br/geoserver/ows",
+    "camada": "SICG:sitios"
+   },
+   "tags": [
+    "arqueologia",
+    "patrimônio",
+    "licenciamento"
+   ],
+   "observacao": "Só traz sítios já cadastrados. A ausência de pontos não dispensa a consulta ao Iphan."
+  },
+  {
+   "id": "sitios-arqueologicos-poligonos",
+   "nome": "Sítios arqueológicos (polígonos)",
+   "tema": "protegidas",
+   "fonte": "iphan",
+   "geometria": "poligono",
+   "cor": "#a06a41",
+   "descricao": "Delimitação dos sítios que têm polígono no cadastro.",
+   "pagina": "https://www.gov.br/iphan/pt-br/patrimonio-cultural/patrimonio-arqueologico/cadastro-de-sitios-arqueologicos",
+   "ogc": {
+    "base": "https://geoserver.iphan.gov.br/geoserver/ows",
+    "camada": "SICG:sitios_pol"
+   },
+   "tags": [
+    "arqueologia",
+    "patrimônio"
+   ]
+  },
+  {
+   "id": "ramsar",
+   "nome": "Sítios Ramsar",
+   "tema": "protegidas",
+   "fonte": "mma",
+   "geometria": "poligono",
+   "cor": "#3a8fa0",
+   "descricao": "Áreas úmidas de importância internacional.",
+   "pagina": "https://dados.mma.gov.br/dataset/areas_umidas",
+   "arquivos": [
+    {
+     "rotulo": "Brasil",
+     "url": "https://dados.mma.gov.br/dataset/13a00def-1f63-4847-9003-e005defb0b82/resource/4a639851-95c5-4d55-b768-44de5924bba7/download/sitios_ramsar.zip"
+    }
+   ],
+   "ano": 2022,
+   "tags": [
+    "área úmida",
+    "convenção"
+   ]
+  },
+  {
+   "id": "cavernas",
+   "nome": "Cavernas (CANIE)",
+   "tema": "protegidas",
+   "fonte": "icmbio",
+   "geometria": "ponto",
+   "cor": "#4c4652",
+   "descricao": "Cavidades naturais subterrâneas do cadastro nacional.",
+   "pagina": "https://www.gov.br/icmbio/pt-br/assuntos/centros-de-pesquisa/cavernas/cadastro-nacional-de-informacoes-espeleologicas/canie",
+   "portal": true,
+   "tags": [
+    "cavidade",
+    "espeleologia",
+    "gruta",
+    "CECAV"
+   ],
+   "observacao": "Exige login no sistema do ICMBio."
+  },
+  {
+   "id": "prodes-cerrado",
+   "nome": "Desmatamento no Cerrado (PRODES)",
+   "tema": "desmatamento",
+   "fonte": "inpe",
+   "geometria": "poligono",
+   "cor": "#d1351f",
+   "descricao": "Polígonos anuais de supressão da vegetação nativa.",
+   "pagina": "https://terrabrasilis.dpi.inpe.br/download-de-dados/",
+   "ogc": {
+    "base": "https://terrabrasilis.dpi.inpe.br/geoserver/ows",
+    "camada": "prodes-cerrado-nb:yearly_deforestation",
+    "uf": {
+     "campo": "state",
+     "modo": "nome_ou_sigla"
+    },
+    "limite": 50000,
+    "ordem": "fid"
+   },
+   "pesado": true,
+   "tags": [
+    "PRODES",
+    "supressão",
+    "cerrado"
+   ]
+  },
+  {
+   "id": "prodes-amazonia",
+   "nome": "Desmatamento no bioma Amazônia (PRODES)",
+   "tema": "desmatamento",
+   "fonte": "inpe",
+   "geometria": "poligono",
+   "cor": "#c22a3a",
+   "descricao": "Polígonos anuais de desmatamento no bioma Amazônia.",
+   "pagina": "https://terrabrasilis.dpi.inpe.br/download-de-dados/",
+   "ogc": {
+    "base": "https://terrabrasilis.dpi.inpe.br/geoserver/ows",
+    "camada": "prodes-amazon-nb:yearly_deforestation_biome",
+    "uf": {
+     "campo": "state",
+     "modo": "igual"
+    },
+    "limite": 50000,
+    "ordem": "fid"
+   },
+   "pesado": true,
+   "tags": [
+    "PRODES",
+    "amazônia"
+   ]
+  },
+  {
+   "id": "prodes-amazonia-legal",
+   "nome": "Desmatamento na Amazônia Legal (PRODES)",
+   "tema": "desmatamento",
+   "fonte": "inpe",
+   "geometria": "poligono",
+   "cor": "#a81f45",
+   "descricao": "Série oficial da taxa anual da Amazônia Legal.",
+   "pagina": "https://terrabrasilis.dpi.inpe.br/download-de-dados/",
+   "ogc": {
+    "base": "https://terrabrasilis.dpi.inpe.br/geoserver/ows",
+    "camada": "prodes-legal-amz:yearly_deforestation",
+    "uf": {
+     "campo": "state",
+     "modo": "igual"
+    },
+    "limite": 50000,
+    "ordem": "fid"
+   },
+   "pesado": true,
+   "tags": [
+    "PRODES",
+    "amazônia"
+   ]
+  },
+  {
+   "id": "prodes-caatinga",
+   "nome": "Desmatamento na Caatinga (PRODES)",
+   "tema": "desmatamento",
+   "fonte": "inpe",
+   "geometria": "poligono",
+   "cor": "#d8662b",
+   "descricao": "Polígonos anuais de supressão da vegetação nativa.",
+   "pagina": "https://terrabrasilis.dpi.inpe.br/download-de-dados/",
+   "ogc": {
+    "base": "https://terrabrasilis.dpi.inpe.br/geoserver/ows",
+    "camada": "prodes-caatinga-nb:yearly_deforestation",
+    "uf": {
+     "campo": "state",
+     "modo": "igual"
+    },
+    "limite": 50000,
+    "ordem": "fid"
+   },
+   "pesado": true,
+   "tags": [
+    "PRODES",
+    "supressão"
+   ]
+  },
+  {
+   "id": "prodes-mata-atlantica",
+   "nome": "Desmatamento na Mata Atlântica (PRODES)",
+   "tema": "desmatamento",
+   "fonte": "inpe",
+   "geometria": "poligono",
+   "cor": "#b4452f",
+   "descricao": "Polígonos anuais de supressão da vegetação nativa.",
+   "pagina": "https://terrabrasilis.dpi.inpe.br/download-de-dados/",
+   "ogc": {
+    "base": "https://terrabrasilis.dpi.inpe.br/geoserver/ows",
+    "camada": "prodes-mata-atlantica-nb:yearly_deforestation",
+    "uf": {
+     "campo": "state",
+     "modo": "igual"
+    },
+    "limite": 50000,
+    "ordem": "fid"
+   },
+   "pesado": true,
+   "tags": [
+    "PRODES",
+    "supressão"
+   ]
+  },
+  {
+   "id": "prodes-pampa",
+   "nome": "Desmatamento no Pampa (PRODES)",
+   "tema": "desmatamento",
+   "fonte": "inpe",
+   "geometria": "poligono",
+   "cor": "#c98238",
+   "descricao": "Polígonos anuais de supressão da vegetação nativa.",
+   "pagina": "https://terrabrasilis.dpi.inpe.br/download-de-dados/",
+   "ogc": {
+    "base": "https://terrabrasilis.dpi.inpe.br/geoserver/ows",
+    "camada": "prodes-pampa-nb:yearly_deforestation",
+    "uf": {
+     "campo": "state",
+     "modo": "igual"
+    },
+    "limite": 50000,
+    "ordem": "fid"
+   },
+   "pesado": false,
+   "tags": [
+    "PRODES",
+    "supressão"
+   ]
+  },
+  {
+   "id": "prodes-pantanal",
+   "nome": "Desmatamento no Pantanal (PRODES)",
+   "tema": "desmatamento",
+   "fonte": "inpe",
+   "geometria": "poligono",
+   "cor": "#b9573f",
+   "descricao": "Polígonos anuais de supressão da vegetação nativa.",
+   "pagina": "https://terrabrasilis.dpi.inpe.br/download-de-dados/",
+   "ogc": {
+    "base": "https://terrabrasilis.dpi.inpe.br/geoserver/ows",
+    "camada": "prodes-pantanal-nb:yearly_deforestation",
+    "uf": {
+     "campo": "state",
+     "modo": "igual"
+    },
+    "limite": 50000,
+    "ordem": "fid"
+   },
+   "pesado": false,
+   "tags": [
+    "PRODES",
+    "supressão"
+   ]
+  },
+  {
+   "id": "deter-cerrado",
+   "nome": "Alertas no Cerrado (DETER)",
+   "tema": "desmatamento",
+   "fonte": "inpe",
+   "geometria": "poligono",
+   "cor": "#ef6c3a",
+   "descricao": "Alertas diários de supressão, para fiscalização.",
+   "pagina": "https://terrabrasilis.dpi.inpe.br/download-de-dados/",
+   "ogc": {
+    "base": "https://terrabrasilis.dpi.inpe.br/geoserver/ows",
+    "camada": "deter-cerrado-nb:deter_cerrado",
+    "uf": {
+     "campo": "uf",
+     "modo": "igual"
+    },
+    "limite": 50000,
+    "ordem": "gid"
+   },
+   "pesado": true,
+   "tags": [
+    "alerta",
+    "DETER"
+   ],
+   "observacao": "Alertas não servem para calcular taxa anual. Para isso, use o PRODES."
+  },
+  {
+   "id": "deter-amazonia",
+   "nome": "Alertas na Amazônia (DETER)",
+   "tema": "desmatamento",
+   "fonte": "inpe",
+   "geometria": "poligono",
+   "cor": "#e2574c",
+   "descricao": "Alertas diários de desmatamento, degradação e queimada.",
+   "pagina": "https://terrabrasilis.dpi.inpe.br/download-de-dados/",
+   "ogc": {
+    "base": "https://terrabrasilis.dpi.inpe.br/geoserver/ows",
+    "camada": "deter-amz:deter_amz",
+    "uf": {
+     "campo": "uf",
+     "modo": "igual"
+    },
+    "limite": 50000,
+    "ordem": "gid"
+   },
+   "pesado": true,
+   "tags": [
+    "alerta",
+    "DETER",
+    "degradação"
+   ],
+   "observacao": "Alertas não servem para calcular taxa anual. Para isso, use o PRODES."
+  },
+  {
+   "id": "embargos-ibama",
+   "nome": "Áreas embargadas pelo Ibama",
+   "tema": "desmatamento",
+   "fonte": "ibama",
+   "geometria": "poligono",
+   "cor": "#8b1e1e",
+   "descricao": "Polígonos dos termos de embargo.",
+   "pagina": "https://pamgia.ibama.gov.br/geoservicos/",
+   "arquivos": [
+    {
+     "rotulo": "Brasil",
+     "url": "https://ftp-pamgia.ibama.gov.br/dados/adm_embargos_ibama_a.zip"
+    }
+   ],
+   "tags": [
+    "embargo",
+    "fiscalização",
+    "passivo"
+   ]
+  },
+  {
+   "id": "embargos-icmbio",
+   "nome": "Áreas embargadas pelo ICMBio",
+   "tema": "desmatamento",
+   "fonte": "icmbio",
+   "geometria": "poligono",
+   "cor": "#a33b2b",
+   "descricao": "Embargos em unidades de conservação federais.",
+   "pagina": "https://www.gov.br/icmbio/pt-br/dados-icmbio/dados_geoespaciais/mapa-tematico-e-dados-geoestatisticos-das-unidades-de-conservacao-federais",
+   "arquivos": [
+    {
+     "rotulo": "Brasil",
+     "url": "https://www.gov.br/icmbio/pt-br/dados-icmbio/dados_geoespaciais/mapa-tematico-e-dados-geoestatisticos-das-unidades-de-conservacao-federais/embargos_icmbio_shp.zip"
+    }
+   ],
+   "tags": [
+    "embargo",
+    "fiscalização",
+    "passivo"
+   ]
+  },
+  {
+   "id": "autos-infracao",
+   "nome": "Autos de infração do Ibama",
+   "tema": "desmatamento",
+   "fonte": "ibama",
+   "geometria": "ponto",
+   "cor": "#c0453a",
+   "descricao": "Pontos das autuações ambientais lavradas pelo Ibama.",
+   "pagina": "https://pamgia.ibama.gov.br/geoservicos/",
+   "arquivos": [
+    {
+     "rotulo": "Brasil",
+     "url": "https://pamgia.ibama.gov.br/geoservicos/arquivos/adm_auto_infracao_p.zip"
+    }
+   ],
+   "tags": [
+    "multa",
+    "fiscalização",
+    "passivo"
+   ]
+  },
+  {
+   "id": "mineracao",
+   "nome": "Processos minerários (SIGMINE)",
+   "tema": "fundiario",
+   "fonte": "anm",
+   "geometria": "poligono",
+   "cor": "#6b5b95",
+   "descricao": "Áreas com requerimento, autorização de pesquisa ou lavra, com fase e substância.",
+   "pagina": "https://dadosabertos.anm.gov.br/SIGMINE/PROCESSOS_MINERARIOS/",
+   "arquivos": [
+    {
+     "rotulo": "Brasil",
+     "url": "https://dadosabertos.anm.gov.br/SIGMINE/PROCESSOS_MINERARIOS/BRASIL.zip"
+    },
+    {
+     "rotulo": "{UF}",
+     "url": "https://dadosabertos.anm.gov.br/SIGMINE/PROCESSOS_MINERARIOS/{UF}.zip"
+    }
+   ],
+   "tags": [
+    "mineração",
+    "lavra",
+    "DNPM",
+    "ANM"
+   ],
+   "observacao": "A ANM atualiza todos os dias. Os acentos usam a codificação Windows-1252."
+  },
+  {
+   "id": "car",
+   "nome": "Imóveis do Cadastro Ambiental Rural (CAR)",
+   "tema": "fundiario",
+   "fonte": "sfb",
+   "geometria": "poligono",
+   "cor": "#4f7f2f",
+   "descricao": "Perímetros, reserva legal, APP e vegetação nativa declarados no CAR.",
+   "pagina": "https://consulta.car.gov.br",
+   "portal": true,
+   "tags": [
+    "CAR",
+    "SICAR",
+    "reserva legal",
+    "APP",
+    "imóvel rural"
+   ],
+   "observacao": "O download pede código de verificação (captcha). Os dados são autodeclarados."
+  },
+  {
+   "id": "imoveis-certificados",
+   "nome": "Imóveis rurais certificados e assentamentos",
+   "tema": "fundiario",
+   "fonte": "incra",
+   "geometria": "poligono",
+   "cor": "#7d6a3a",
+   "descricao": "Parcelas do SIGEF e do SNCI, assentamentos e territórios quilombolas por estado.",
+   "pagina": "https://www.gov.br/pt-br/servicos/obter-coordenadas-e-baixar-os-arquivos-dos-imoveis-ruras-certificados",
+   "portal": true,
+   "tags": [
+    "SIGEF",
+    "SNCI",
+    "assentamento",
+    "acervo fundiário"
+   ],
+   "observacao": "No portal do Incra, escolha a camada e o estado em “Download Shapefiles”."
+  }
+ ]
+}

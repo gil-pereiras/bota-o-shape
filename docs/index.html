@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>db-shapes: shapefiles ambientais do Brasil</title>
+<meta name="description" content="Shapefiles oficiais para mapas ambientais, com recorte por estado e município e referência pronta em ABNT.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 9l9-5 15 6-3 15-13 3z' fill='%23cfe3d3' stroke='%231d5c38' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<header class="topo">
+  <div class="marca">
+    <h1>db-shapes</h1>
+    <p>Shapefiles oficiais para mapas ambientais do Brasil</p>
+  </div>
+  <form class="filtros" role="search" id="filtros">
+    <label class="campo campo-busca"><span>Buscar camada</span>
+      <input type="search" id="busca" placeholder="solos, rios, PRODES, Funai" autocomplete="off"></label>
+    <label class="campo"><span>Estado</span>
+      <select id="uf"><option value="">Brasil inteiro</option></select></label>
+    <label class="campo"><span>Município</span>
+      <input id="municipio" list="lista-municipios" placeholder="Escolha o estado" autocomplete="off" disabled>
+      <datalist id="lista-municipios"></datalist></label>
+  </form>
+</header>
+<main>
+  <section class="catalogo" aria-label="Catálogo de camadas">
+    <div class="kits"><h2>Marcar um conjunto pronto</h2><div id="kits"></div></div>
+    <p id="contagem" class="contagem" role="status"></p>
+    <div id="lista"></div>
+  </section>
+  <section class="painel" id="painel" aria-label="Mapa e detalhes">
+    <button type="button" class="voltar" id="voltar">Voltar à lista</button>
+    <div class="moldura"><div id="mapa"></div><p id="aviso-mapa" class="aviso-mapa" role="status" hidden></p></div>
+    <article id="detalhe" class="detalhe"></article>
+  </section>
+</main>
+<div class="selecao" id="selecao" hidden>
+  <strong id="selecao-texto"></strong>
+  <button type="button" class="primario" id="abrir-pacote">Ver downloads e referências</button>
+  <button type="button" id="limpar">Desmarcar todas</button>
+</div>
+<dialog id="pacote" aria-labelledby="pacote-titulo">
+  <div class="pacote-topo"><h2 id="pacote-titulo">Camadas marcadas</h2><button type="button" id="fechar-pacote">Fechar</button></div>
+  <p id="pacote-recorte"></p>
+  <ul id="pacote-lista"></ul>
+  <h3>Referências (ABNT)</h3>
+  <textarea id="pacote-refs" readonly rows="8" aria-label="Referências das camadas marcadas"></textarea>
+  <button type="button" id="copiar-refs">Copiar referências</button>
+</dialog>
+<div id="recado" class="recado" role="status" hidden></div>
+<noscript>Esta página precisa de JavaScript para montar o catálogo.</noscript>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
