@@ -7,7 +7,7 @@
 <meta name="description" content="Shapefiles oficiais para mapas ambientais, com recorte por estado e município e referência pronta em ABNT.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 9l9-5 15 6-3 15-13 3z' fill='%23cfe3d3' stroke='%231d5c38' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="css/estilo.css">
+<link rel="stylesheet" href="css/estilo.css?v=1adb93718f">
 </head>
 <body>
 <header class="topo">
@@ -54,6 +54,7 @@
 <div id="recado" class="recado" role="status" hidden></div>
 <noscript>Esta página precisa de JavaScript para montar o catálogo.</noscript>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script type="module" src="js/app.js"></script>
+<script type="importmap">{"imports":{"./js/nucleo.js":"./js/nucleo.js?v=1adb93718f"}}</script>
+<script type="module" src="js/app.js?v=1adb93718f"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@ const el = (tag, props = {}, ...filhos) => {
   n.append(...filhos.filter((f) => f != null));
   return n;
 };
-const ler = (arq) => fetch(`data/${arq}.json`).then((r) => {
+const ler = (arq) => fetch(`data/${arq}.json${new URL(import.meta.url).search}`).then((r) => {
   if (!r.ok) throw new Error(`${arq}: ${r.status}`);
   return r.json();
 });
@@ -370,7 +370,7 @@ function enquadrar() {
   if (t) {
     const [x1, y1, x2, y2] = t.bbox;
     limites = [[y1, x1], [y2, x2]];
-    contorno = L.rectangle(limites, { color: '#17262b', weight: 1.5, dashArray: '6 5', fill: false, interactive: false }).addTo(mapa);
+    contorno = L.rectangle(limites, { color: '#17262b', weight: 1.5, dashArray: '6 5', fill: false, interactive: false, pane: 'contorno' }).addTo(mapa);
   }
   mapa.fitBounds(limites, { animate: false });
 }
@@ -513,6 +513,7 @@ async function iniciar() {
   if (!estado.padrao && matchMedia('(max-width:820px)').matches) document.body.classList.add('ver-painel');
   mapa = L.map('mapa', { zoomSnap: 0.25, minZoom: 3 });
   mapa.attributionControl.setPrefix(false);
+  mapa.createPane('contorno').style.cssText = 'z-index:450;pointer-events:none'; // acima da camada, que pode ser opaca
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, opacity: 0.55, attribution: '© colaboradores do OpenStreetMap' }).addTo(mapa);
 
   if (p.get('uf')) escolherUF(p.get('uf'));

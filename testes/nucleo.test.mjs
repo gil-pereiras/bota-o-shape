@@ -177,3 +177,11 @@ test('catálogo é consistente', () => {
   }
   for (const k of cat.kits) for (const id of k.camadas) assert.ok(ids.has(id), `kit ${k.id}: ${id}`);
 });
+
+test('a página aponta para a versão atual dos arquivos', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const raiz = new URL('..', import.meta.url).pathname;
+  const v = execFileSync('python3', ['-c', 'import versao; print(versao.versao())'], { cwd: `${raiz}scripts`, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } }).toString().trim();
+  const usadas = readFileSync(`${raiz}docs/index.html`, 'utf8').match(/\?v=\w+/g);
+  assert.deepEqual(usadas, Array(3).fill(`?v=${v}`), 'rode python3 scripts/versao.py');
+});

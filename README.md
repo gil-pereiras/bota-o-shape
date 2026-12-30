@@ -27,6 +27,7 @@ No repositório: Settings, Pages, "Deploy from a branch", escolha o branch e a p
 | `docs/dados/ucs_naturatins.zip` | UCs geridas pelo Naturatins (gerado) |
 | `docs/js/nucleo.js` | Busca, montagem dos links e referência ABNT |
 | `docs/js/app.js` | Interface e mapa |
+| `scripts/versao.py` | Marca a versão dos arquivos no `index.html`; rode antes de cada commit que mude `docs/` |
 | `scripts/verificar.py` | Testa todos os downloads nos servidores oficiais |
 | `scripts/gerar_sgb.py` | Refaz `sgb.json`, a lista de municípios que o Serviço Geológico já mapeou |
 | `scripts/gerar_territorios.py` | Refaz `territorios.json` a partir da malha do IBGE |
