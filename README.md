@@ -2,7 +2,7 @@
 
 Catálogo dos shapefiles oficiais mais usados em mapas ambientais no Brasil, para consultores e estudantes. A pessoa escolhe o estado ou o município, vê a camada no mapa, baixa o arquivo já recortado e copia a referência em ABNT.
 
-O site não guarda cópia dos dados. Cada botão de download aponta para o servidor do órgão responsável (IBGE, ANA, MMA, ICMBio, INPE, Iphan, Funai, ANM, Ibama), então o arquivo é sempre o que está publicado lá.
+Cada botão de download aponta para o servidor do órgão responsável (IBGE, ANA, MMA, ICMBio, INPE, Iphan, Funai, ANM, Ibama, Embrapa, Governo do Tocantins), então o arquivo é sempre o que está publicado lá. A única cópia guardada aqui é `docs/dados/ucs_naturatins.zip`, um recorte do cadastro nacional do MMA com as UCs geridas pelo Naturatins.
 
 ## Usar no computador
 
@@ -24,10 +24,12 @@ No repositório: Settings, Pages, "Deploy from a branch", escolha o branch e a p
 | `docs/data/catalogo.json` | Camadas, temas, conjuntos prontos e fontes |
 | `docs/data/territorios.json` | Estados e municípios com o retângulo envolvente (gerado) |
 | `docs/data/status.json` | Resultado do último teste de cada link (gerado) |
+| `docs/dados/ucs_naturatins.zip` | UCs geridas pelo Naturatins (gerado) |
 | `docs/js/nucleo.js` | Busca, montagem dos links e referência ABNT |
 | `docs/js/app.js` | Interface e mapa |
 | `scripts/verificar.py` | Testa todos os downloads nos servidores oficiais |
 | `scripts/gerar_territorios.py` | Refaz `territorios.json` a partir da malha do IBGE |
+| `scripts/gerar_ucs_naturatins.py` | Refaz o recorte das UCs do Naturatins a partir do CNUC |
 
 ## Adicionar uma camada
 
@@ -46,6 +48,8 @@ Inclua um item em `camadas`, no `catalogo.json`. Se o órgão tem GeoServer, use
 - `ogc.uf` informa o campo de estado e como ele é preenchido: `igual` (TO), `contem` (TO,MA), `codigo` (17) ou `nome_ou_sigla`. Sem ele, o recorte usa o retângulo do estado.
 - `ogc.limite` e `ogc.ordem` (campo identificador) dividem o download em partes quando o servidor corta o arquivo. O INPE, por exemplo, entrega no máximo 50.000 polígonos e não avisa. O `verificar.py` acusa quando falta essa configuração.
 - `arquivos` serve para links diretos. `{UF}` no endereço é trocado pela sigla do estado.
+- `estado: "TO"` marca camadas que só cobrem um estado: o arquivo vem inteiro, sem filtro, e o site avisa quando outro estado está escolhido.
+- `ogc.campos` limita as colunas do arquivo. É usado para deixar de fora nome e endereço de pessoas.
 - `portal: true` é para dados que só saem pelo site do órgão.
 - `pesado: true` evita pedir a prévia do Brasil inteiro.
 
@@ -58,13 +62,15 @@ python3 scripts/verificar.py biomas
 
 ## Manutenção
 
-Órgãos públicos mudam endereços sem aviso. Rode `python3 scripts/verificar.py` de tempos em tempos (leva cerca de dois minutos) e corrija o que falhar. O link das UCs federais do ICMBio tem a data no nome do arquivo e muda a cada atualização.
+Órgãos públicos mudam endereços sem aviso. Rode `python3 scripts/verificar.py` de tempos em tempos (leva cerca de dois minutos) e corrija o que falhar. Quando trocar o arquivo do CNUC na camada `ucs`, rode também `python3 scripts/gerar_ucs_naturatins.py` e atualize a data da camada `ucs-naturatins`. O link das UCs federais do ICMBio tem a data no nome do arquivo e muda a cada atualização.
 
 ## Limites conhecidos
 
 - O recorte por retângulo traz feições vizinhas. O corte exato é feito no QGIS.
 - CAR, cavernas (CANIE) e imóveis do Incra exigem captcha, login ou formulário. O catálogo leva até a página certa.
 - O servidor da Funai envia o certificado incompleto. Navegadores costumam contornar isso, mas o `verificar.py` não consegue testar essas camadas.
+
+- Os servidores do Governo do Tocantins derrubam a conexão quando o teste roda na nuvem. Rode `python3 scripts/verificar.py ucs-to-100mil massas-dagua-to` em um computador no Brasil para confirmar essas duas camadas.
 
 ## Licenças
 

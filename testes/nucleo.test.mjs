@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { buscar, downloads, downloadsEmPartes, urlContagem, modoRecorte, referencia, urlWFS } from '../docs/js/nucleo.js';
 
 const TO = { sigla: 'TO', codigo: '17', nome: 'Tocantins', bbox: [-50.8, -13.5, -45.7, -5.1] };
@@ -50,6 +50,17 @@ test('camada acima do limite do servidor vira partes que cobrem tudo', () => {
   assert.equal(param(urlContagem(p, { uf: TO, municipio: palmas }), 'bbox'), '-48.5,-10.5,-47.8,-9.9,EPSG:4674');
 });
 
+test('camada estadual vem inteira no próprio estado e avisa nos outros', () => {
+  const c = { estado: 'TO', ogc: { base: 'https://g/ows', camada: 'n:p', municipio: { campo: 'cd_munic' }, campos: ['geometry', 'ato'] } };
+  const go = { ...TO, sigla: 'GO', nome: 'Goiás' };
+  assert.equal(modoRecorte(c, { uf: TO }), 'estado');
+  assert.equal(modoRecorte(c, { uf: go }), 'fora');
+  assert.equal(param(urlWFS(c, 'shp', { uf: go }), 'bbox'), null);
+  assert.equal(param(urlWFS(c, 'shp', { uf: TO }), 'CQL_FILTER'), null);
+  assert.equal(param(urlWFS(c, 'shp', { uf: TO, municipio: palmas }), 'CQL_FILTER'), "cd_munic='1721000'");
+  assert.equal(param(urlWFS(c), 'propertyName'), 'geometry,ato');
+});
+
 test('arquivos por UF', () => {
   assert.deepEqual(downloads(porUF).map((d) => d.url), ['https://a/BRASIL.zip']);
   assert.deepEqual(downloads(porUF, { uf: TO }).map((d) => d.url), ['https://a/TO.zip']);
@@ -73,6 +84,9 @@ test('catálogo é consistente', () => {
     assert.match(c.pagina, /^https?:/, `${c.id}: página`);
     assert.ok(['poligono', 'linha', 'ponto'].includes(c.geometria), `${c.id}: geometria`);
     assert.ok(c.ogc || c.arquivos?.length || c.portal, `${c.id}: sem download`);
+    for (const { url } of c.arquivos ?? []) {
+      assert.ok(/^https?:/.test(url) || existsSync(new URL(`../docs/${url}`, import.meta.url)), `${c.id}: ${url} não existe`);
+    }
   }
   for (const k of cat.kits) for (const id of k.camadas) assert.ok(ids.has(id), `kit ${k.id}: ${id}`);
 });

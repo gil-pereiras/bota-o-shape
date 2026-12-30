@@ -31,6 +31,10 @@
   {
    "id": "fundiario",
    "nome": "Uso fundiário e mineração"
+  },
+  {
+   "id": "tocantins",
+   "nome": "Tocantins (Naturatins)"
   }
  ],
  "kits": [
@@ -149,6 +153,21 @@
   "incra": {
    "sigla": "Incra",
    "nome": "Instituto Nacional de Colonização e Reforma Agrária",
+   "local": "Brasília, DF"
+  },
+  "naturatins": {
+   "sigla": "Naturatins",
+   "nome": "Instituto Natureza do Tocantins",
+   "local": "Palmas"
+  },
+  "seplan-to": {
+   "sigla": "SEPLAN-TO",
+   "nome": "Secretaria do Planejamento do Estado do Tocantins",
+   "local": "Palmas"
+  },
+  "embrapa": {
+   "sigla": "Embrapa",
+   "nome": "Empresa Brasileira de Pesquisa Agropecuária",
    "local": "Brasília, DF"
   }
  },
@@ -1459,6 +1478,183 @@
     "acervo fundiário"
    ],
    "observacao": "No portal do Incra, escolha a camada e o estado em “Download Shapefiles”."
+  },
+  {
+   "id": "ucs-naturatins",
+   "nome": "Unidades de conservação geridas pelo Naturatins",
+   "tema": "tocantins",
+   "estado": "TO",
+   "fonte": "mma",
+   "geometria": "poligono",
+   "cor": "#17693a",
+   "descricao": "As 13 UCs estaduais do Tocantins: parques do Cantão, Jalapão e Lajeado, Árvores Fossilizadas e nove APAs.",
+   "pagina": "https://dados.mma.gov.br/dataset/unidadesdeconservacao",
+   "arquivos": [
+    {
+     "rotulo": "Agosto de 2025",
+     "url": "dados/ucs_naturatins.zip"
+    }
+   ],
+   "ano": 2025,
+   "tags": [
+    "UC",
+    "CNUC",
+    "parque estadual",
+    "APA",
+    "MONAF",
+    "Jalapão",
+    "Cantão",
+    "Lajeado"
+   ],
+   "observacao": "Separada por este site do arquivo nacional do CNUC (MMA), sem alterar limites nem atributos."
+  },
+  {
+   "id": "ucs-to-100mil",
+   "nome": "Unidades de conservação do Tocantins (1:100.000)",
+   "tema": "tocantins",
+   "estado": "TO",
+   "fonte": "seplan-to",
+   "geometria": "poligono",
+   "cor": "#4d8c57",
+   "descricao": "UCs e áreas prioritárias e potenciais para conservação, na base cartográfica feita por Naturatins e SEPLAN.",
+   "pagina": "https://geoportal.to.gov.br/geonetwork/srv/api/records/a89ed2cd-7a82-428f-85ed-3b8e7bbef041",
+   "ogc": {
+    "base": "https://geoportal.to.gov.br/geoserver/base_digital_continua/ows",
+    "camada": "base_digital_continua:unidades_conservacao_bdc"
+   },
+   "escala": "1:100.000",
+   "tags": [
+    "UC",
+    "Naturatins",
+    "Geo-Tocantins",
+    "base contínua"
+   ],
+   "observacao": "Base antiga (2004, com ajustes posteriores). Para os limites vigentes, prefira a camada do CNUC."
+  },
+  {
+   "id": "massas-dagua-to",
+   "nome": "Lagos e represas do Tocantins (1:100.000)",
+   "tema": "tocantins",
+   "estado": "TO",
+   "fonte": "seplan-to",
+   "geometria": "poligono",
+   "cor": "#3f8fc0",
+   "descricao": "Massas d’água da base cartográfica feita por Naturatins e SEPLAN para o licenciamento de imóveis rurais.",
+   "pagina": "https://geoportal.to.gov.br/geonetwork/srv/api/records/56c2cef2-d754-4128-8ebc-302c057de4a6",
+   "ogc": {
+    "base": "https://geoportal.to.gov.br/geoserver/base_digital_continua/ows",
+    "camada": "base_digital_continua:massa_agua_bdc"
+   },
+   "escala": "1:100.000",
+   "ano": 2004,
+   "tags": [
+    "Naturatins",
+    "lago",
+    "represa",
+    "reservatório",
+    "Geo-Tocantins",
+    "base contínua"
+   ],
+   "observacao": "Mais detalhada que a do IBGE (1:250.000), mas de 2004. A ficha pede citação da fonte ou autorização para reproduzir."
+  },
+  {
+   "id": "aquicultura-naturatins",
+   "nome": "Licenças e outorgas de piscicultura",
+   "tema": "tocantins",
+   "estado": "TO",
+   "fonte": "embrapa",
+   "geometria": "ponto",
+   "cor": "#b0561f",
+   "descricao": "1.891 atos do Naturatins para piscicultura (licenças, outorgas e dispensas), com processos de 2012 a 2020, mapeados pela Embrapa.",
+   "pagina": "https://geoinfo.dados.embrapa.br/datasets/geonode:naturatins_to",
+   "ogc": {
+    "base": "https://geoinfo.dados.embrapa.br/geoserver/ows",
+    "camada": "geonode:naturatins_to",
+    "municipio": {
+     "campo": "cd_munic"
+    },
+    "campos": [
+     "geometry",
+     "n_proces",
+     "atividade",
+     "porte",
+     "ato_adm",
+     "munic",
+     "cd_munic",
+     "obs",
+     "validc"
+    ]
+   },
+   "ano": 2021,
+   "tags": [
+    "Naturatins",
+    "aquicultura",
+    "outorga",
+    "licença",
+    "licenciamento",
+    "piscicultura",
+    "peixe"
+   ],
+   "observacao": "Confira a coluna “validc”: só parte dos pontos tem a localização confirmada. O arquivo vem sem nome e endereço dos requerentes."
+  },
+  {
+   "id": "autos-naturatins",
+   "nome": "Autos de infração e embargos do Naturatins",
+   "tema": "tocantins",
+   "estado": "TO",
+   "fonte": "naturatins",
+   "geometria": "ponto",
+   "cor": "#a8322d",
+   "descricao": "Pontos dos autos de infração e termos de embargo estaduais, em SIRGAS 2000.",
+   "pagina": "https://www.to.gov.br/naturatins/autos-de-infracoes-e-embargos/6zb00xvb19vm",
+   "portal": true,
+   "tags": [
+    "embargo",
+    "multa",
+    "fiscalização",
+    "infração"
+   ],
+   "observacao": "A página oferece um arquivo de 2022 e outro de 2023."
+  },
+  {
+   "id": "rios-federais-to",
+   "nome": "Rios federais no Tocantins",
+   "tema": "tocantins",
+   "estado": "TO",
+   "fonte": "naturatins",
+   "geometria": "linha",
+   "cor": "#1f5fa8",
+   "descricao": "Mostra em quais rios a outorga é pedida à ANA. Nos demais, quem outorga é o Naturatins.",
+   "pagina": "https://www.to.gov.br/naturatins/divisao-de-outorga/5z7gnzgcxpv2",
+   "portal": true,
+   "tags": [
+    "outorga",
+    "ANA",
+    "dominialidade",
+    "recursos hídricos",
+    "rio"
+   ]
+  },
+  {
+   "id": "app-lago-lajeado",
+   "nome": "APP do lago da UHE Lajeado (cota maxi maximorum)",
+   "tema": "tocantins",
+   "estado": "TO",
+   "fonte": "naturatins",
+   "geometria": "poligono",
+   "cor": "#6b7f2a",
+   "descricao": "Referência do Naturatins para delimitar a APP no reservatório da UHE Luís Eduardo Magalhães.",
+   "pagina": "https://www.to.gov.br/naturatins/noticias/naturatins-disponibiliza-link-de-atalho-a-base-de-dados-sobre-delimitacao-de-apps-do-lago-da-uhe-luis-eduardo-magalhaes/1umv9u9piv99",
+   "portal": true,
+   "tags": [
+    "APP",
+    "reservatório",
+    "Palmas",
+    "Porto Nacional",
+    "Lajeado",
+    "Investco"
+   ],
+   "observacao": "O link do arquivo está dentro da notícia."
   }
  ]
 }

@@ -20,10 +20,14 @@ export function buscar(camadas, { texto = '', tema = '' } = {}, fontes = {}) {
 //  'arquivo'   o órgão publica um arquivo por UF
 //  'retangulo' o serviço devolve as feições que tocam o retângulo do território
 //  'portal'    o download só acontece no site do órgão
-//  'inteiro'   só existe o arquivo nacional; o recorte fica para o SIG
+//  'inteiro'   só existe o arquivo completo; o recorte fica para o SIG
+//  'estado'    a camada é estadual e o estado escolhido é o dela
+//  'fora'      a camada é de outro estado
 export function modoRecorte(camada, recorte) {
   if (!recorte?.uf) return 'brasil';
+  if (camada.estado && camada.estado !== recorte.uf.sigla) return 'fora';
   if (camada.portal) return 'portal';
+  if (camada.estado && !recorte.municipio) return 'estado';
   if (camada.ogc) {
     const { uf, municipio, sempreUF } = camada.ogc;
     return (recorte.municipio && !sempreUF ? municipio : uf) ? 'atributo' : 'retangulo';
@@ -62,6 +66,7 @@ export function urlWFS(camada, formato = 'shp', recorte = null, parte = null) {
     service: 'WFS', version: '1.0.0', request: 'GetFeature',
     typeName: camada.ogc.camada, outputFormat: FORMATOS[formato].saida,
   });
+  if (camada.ogc.campos) p.set('propertyName', camada.ogc.campos.join(','));
   if (parte !== null) {
     p.set('maxFeatures', camada.ogc.limite);
     p.set('startIndex', parte * camada.ogc.limite);

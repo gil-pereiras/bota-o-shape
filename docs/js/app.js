@@ -69,13 +69,17 @@ function sincronizarLista() {
 
 /* ---------- detalhe ---------- */
 
+const nomeUF = (sigla) => terr.ufs.find((u) => u.sigla === sigla).nome;
+
 const EXPLICA = {
   brasil: (c) => (c.pesado ? 'Esta camada é pesada para o Brasil inteiro e o servidor pode recusar. Escolha um estado ou município.' : ''),
   atributo: (c) => `O arquivo virá só com ${c.ogc.sempreUF ? estado.uf.nome : nomeRecorte()}.`,
   arquivo: () => `Há um arquivo próprio para ${estado.uf.nome}.${estado.municipio ? ' O órgão não separa por município.' : ''}`,
   retangulo: () => `O arquivo virá com tudo o que toca o retângulo tracejado em volta de ${nomeRecorte()}. Para o limite exato, recorte no QGIS com a camada de municípios.`,
   inteiro: () => 'O órgão só publica o arquivo completo. Recorte no QGIS depois de baixar.',
-  portal: () => 'O órgão não oferece link direto. O download é feito no site dele.',
+  portal: () => 'O download é feito no site do órgão.',
+  estado: () => `Esta camada só cobre um estado (${estado.uf.nome}) e virá inteira.`,
+  fora: (c) => `Esta camada só existe para ${nomeUF(c.estado)}. Não há dados dela em ${estado.uf.nome}.`,
 };
 
 // Versão curta, para a lista de downloads
@@ -85,7 +89,9 @@ const RESUMO = {
   arquivo: () => estado.uf.nome,
   inteiro: () => 'Arquivo completo, sem recorte',
   portal: () => 'Download no site do órgão',
-  brasil: (c) => (c.pesado ? 'Brasil inteiro (pesada, prefira escolher um estado)' : 'Brasil inteiro'),
+  estado: () => estado.uf.nome,
+  fora: (c) => `Só existe para ${nomeUF(c.estado)}`,
+  brasil: (c) => (c.estado ? nomeUF(c.estado) : c.pesado ? 'Brasil inteiro (pesada, prefira escolher um estado)' : 'Brasil inteiro'),
 };
 
 const dataBR = (iso) => iso.split('-').reverse().join('/');
@@ -94,7 +100,7 @@ function situacao(c) {
   if (!s) return null;
   const texto = {
     ok: `Download testado em ${dataBR(s.data)}`,
-    nao_testado: 'Link publicado pelo órgão, ainda sem teste automático',
+    nao_testado: 'Endereço tirado da página do órgão, ainda sem teste automático',
     falha: `Falhou no teste de ${dataBR(s.data)}. Se não baixar, use a página da fonte.`,
   }[s.situacao];
   return el('span', { className: `situacao-${s.situacao}`, textContent: texto });

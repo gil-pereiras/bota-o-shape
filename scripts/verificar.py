@@ -8,10 +8,14 @@ from concurrent.futures import ThreadPoolExecutor
 
 DADOS = pathlib.Path(__file__).resolve().parent.parent / "docs" / "data"
 UF_TESTE = "TO"
+MUNICIPIO_TESTE = "1721000"  # Palmas
 
 
 def inicio(url, n=400, tentativas=3):
     """Primeiros bytes da resposta: basta para reconhecer o formato sem baixar tudo."""
+    if not url.startswith("http"):  # arquivo do próprio site
+        arq = DADOS.parent / url
+        return (arq.read_bytes()[:n], None) if arq.exists() else (b"", "arquivo não existe em docs/")
     for t in range(tentativas):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (verificador de links)"})
@@ -24,13 +28,18 @@ def inicio(url, n=400, tentativas=3):
 
 
 def local(motivo):
-    """Falha da rede de quem testa (certificado, proxy), que não diz nada sobre o servidor."""
-    return "CERTIFICATE_VERIFY_FAILED" in motivo or "Tunnel connection failed" in motivo
+    """Falha da rede de quem testa (certificado, proxy, bloqueio), que não diz se o link funciona.
+
+    Os servidores do Governo do Tocantins (to.gov.br) derrubam conexões vindas de alguns lugares, como a nuvem.
+    """
+    return any(m in motivo for m in ("CERTIFICATE_VERIFY_FAILED", "Tunnel connection failed", "Connection reset", "UNEXPECTED_EOF"))
 
 
 def wfs(ogc, **extra):
     p = dict(service="WFS", version="1.0.0", request="GetFeature", typeName=ogc["camada"],
              outputFormat="SHAPE-ZIP", maxFeatures="1", **extra)
+    if "campos" in ogc:
+        p["propertyName"] = ",".join(ogc["campos"])
     return ogc["base"] + "?" + urllib.parse.urlencode(p)
 
 
@@ -44,6 +53,8 @@ def testes(c, uf):
             cql = {"contem": f"{campo} LIKE '%{uf['sigla']}%'", "codigo": f"{campo}='{uf['codigo']}'",
                    "nome_ou_sigla": f"{campo} IN ('{uf['nome'].upper()}','{uf['sigla']}')"}.get(modo, f"{campo}='{uf['sigla']}'")
             yield "recorte por UF", wfs(o, CQL_FILTER=cql), b"PK"
+        if "municipio" in o:
+            yield "recorte por município", wfs(o, CQL_FILTER=f"{o['municipio']['campo']}='{MUNICIPIO_TESTE}'"), b"PK"
         yield "recorte por retângulo", wfs(o, bbox=",".join(map(str, uf["bbox"]))), b"PK"
         if o.get("wms", True):
             yield "mapa", o["base"] + "?" + urllib.parse.urlencode(dict(
