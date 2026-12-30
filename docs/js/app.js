@@ -1,4 +1,4 @@
-import { buscar, downloads, downloadsEmPartes, filtroCQL, modoRecorte, normalizar, referencia, urlContagem } from './nucleo.js';
+import { buscar, comAno, downloads, downloadsEmPartes, filtroCQL, modoRecorte, normalizar, referencia, urlContagem } from './nucleo.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...filhos) => {
@@ -12,9 +12,9 @@ const ler = (arq) => fetch(`data/${arq}.json`).then((r) => {
 });
 
 let cat, terr, status, mapa, contorno;
-const porId = new Map();
+const porId = new Map(); // camadas já com o ano escolhido
 const imagens = new Map(); // id da camada -> { overlay, pedido, situacao }
-const estado = { texto: '', ativa: null, marcadas: new Set(), uf: null, municipio: null };
+const estado = { texto: '', ativa: null, marcadas: new Set(), uf: null, municipio: null, ano: null };
 const recorte = () => (estado.uf ? { uf: estado.uf, municipio: estado.municipio } : null);
 const nomeRecorte = () => (estado.municipio ? `${estado.municipio.nome} (${estado.uf.sigla})` : estado.uf?.nome ?? 'Brasil inteiro');
 
@@ -174,6 +174,19 @@ async function preencherLinks(c, caixa, nota, resumido) {
   }
 }
 
+function escolherAno(ano) {
+  estado.ano = ano || null;
+  for (const c of cat.camadas) porId.set(c.id, comAno(c, estado.ano));
+}
+
+function seletorAno({ ogc: { anos } }) {
+  const s = el('select', { id: 'ano' }, el('option', { value: '', textContent: `${new Date().getFullYear()} (até agora)` }));
+  for (let a = anos.ate; a >= anos.de; a--) s.append(el('option', { value: a, textContent: a }));
+  s.value = estado.ano ?? '';
+  s.addEventListener('change', () => { escolherAno(s.value); atualizar(); $('ano').focus(); });
+  return el('p', { className: 'campo ano' }, el('label', { htmlFor: 'ano', textContent: 'Ano' }), s);
+}
+
 function desenharDetalhe() {
   const c = porId.get(estado.ativa);
   if (!c) return;
@@ -190,7 +203,7 @@ function desenharDetalhe() {
   $('detalhe').replaceChildren(
     el('div', { className: 'texto' },
       el('h2', { textContent: c.nome }), el('p', { textContent: c.descricao }),
-      caixa, nota,
+      c.ogc?.anos ? seletorAno(c) : null, caixa, nota,
       explica ? el('p', { textContent: explica }) : null,
       c.observacao ? el('p', { className: 'obs', textContent: c.observacao }) : null,
       el('div', { className: 'acoes' },
@@ -211,8 +224,8 @@ function sld(c) {
   const semContorno = c.tema === 'desmatamento';
   const regra = {
     poligono: `<PolygonSymbolizer><Fill>${css('fill', { '': c.cor, '-opacity': semContorno ? 0.85 : 0.3 })}</Fill>${semContorno ? '' : linha(c.pesado ? 0.3 : 0.8)}</PolygonSymbolizer>`,
-    linha: `<LineSymbolizer>${linha(1.3)}</LineSymbolizer>`,
-    ponto: `<PointSymbolizer><Graphic><Mark><WellKnownName>circle</WellKnownName><Fill>${css('fill', { '': c.cor })}</Fill></Mark><Size>5</Size></Graphic></PointSymbolizer>`,
+    linha: `<LineSymbolizer>${linha(c.pesado ? 0.7 : 1.3)}</LineSymbolizer>`,
+    ponto: `<PointSymbolizer><Graphic><Mark><WellKnownName>circle</WellKnownName><Fill>${css('fill', { '': c.cor })}</Fill></Mark><Size>${c.pesado ? 3 : 5}</Size></Graphic></PointSymbolizer>`,
   }[c.geometria];
   return `<StyledLayerDescriptor version="1.0.0" xmlns="http://www.opengis.net/sld"><NamedLayer><Name>${c.ogc.camada}</Name><UserStyle><FeatureTypeStyle><Rule>${regra}</Rule></FeatureTypeStyle></UserStyle></NamedLayer></StyledLayerDescriptor>`;
 }
@@ -225,6 +238,7 @@ function urlMapa(c, limites, tam) {
     layers: c.ogc.camada, bbox: [a.x, a.y, b.x, b.y].join(','), width: tam.x, height: tam.y, SLD_BODY: sld(c),
   });
   if (modoRecorte(c, recorte()) === 'atributo') p.set('CQL_FILTER', filtroCQL(c.ogc, recorte()));
+  if (c.ogc.tempo) p.set('time', c.ogc.tempo);
   return `${c.ogc.base}?${p}`;
 }
 
@@ -315,6 +329,7 @@ function atualizar() {
   if (estado.ativa) p.set('camada', estado.ativa);
   if (estado.uf) p.set('uf', estado.uf.sigla);
   if (estado.municipio) p.set('mun', estado.municipio.codigo);
+  if (estado.ano) p.set('ano', estado.ano);
   if (n) p.set('marcadas', [...estado.marcadas].join('.'));
   history.replaceState(null, '', `#${p}`);
 }
@@ -353,7 +368,7 @@ function escolherMunicipio(teste) {
 }
 
 function abrirPacote() {
-  const camadas = cat.camadas.filter((c) => estado.marcadas.has(c.id));
+  const camadas = cat.camadas.filter((c) => estado.marcadas.has(c.id)).map((c) => porId.get(c.id));
   const retangulo = camadas.some((c) => modoRecorte(c, recorte()) === 'retangulo');
   $('pacote-recorte').textContent = `Recorte: ${nomeRecorte()}.${retangulo ? ' Onde diz “retângulo”, o arquivo traz também o que está em volta. Recorte no QGIS com a camada de municípios.' : ''}`;
   $('pacote-lista').replaceChildren(...camadas.map((c) => {
@@ -411,7 +426,10 @@ function ligarEventos() {
 
 async function iniciar() {
   [cat, terr, status] = await Promise.all([ler('catalogo'), ler('territorios'), ler('status').catch(() => ({}))]);
-  for (const c of cat.camadas) porId.set(c.id, c);
+  const p = new URLSearchParams(location.hash.slice(1));
+  const anos = cat.camadas.flatMap((c) => c.ogc?.anos ?? []);
+  const ano = Number(p.get('ano'));
+  escolherAno(anos.some((a) => ano >= a.de && ano <= a.ate) ? ano : null);
   $('uf').append(...terr.ufs.map((u) => el('option', { value: u.sigla, textContent: u.nome })));
   $('kits').append(...cat.kits.map((k, i) => {
     const b = botao(k.nome, () => marcar(k.camadas, b.getAttribute('aria-pressed') !== 'true'));
@@ -422,7 +440,6 @@ async function iniciar() {
   mapa.attributionControl.setPrefix(false);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, opacity: 0.55, attribution: '© colaboradores do OpenStreetMap' }).addTo(mapa);
 
-  const p = new URLSearchParams(location.hash.slice(1));
   if (p.get('uf')) escolherUF(p.get('uf'));
   if (p.get('mun')) escolherMunicipio((m) => m[0] === p.get('mun'));
   for (const id of (p.get('marcadas') ?? '').split('.')) if (porId.has(id)) estado.marcadas.add(id);

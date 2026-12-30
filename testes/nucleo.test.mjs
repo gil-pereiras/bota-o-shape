@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { buscar, downloads, downloadsEmPartes, urlContagem, modoRecorte, referencia, urlWFS } from '../docs/js/nucleo.js';
+import { comAno, buscar, downloads, downloadsEmPartes, urlContagem, modoRecorte, referencia, urlWFS } from '../docs/js/nucleo.js';
 
 const TO = { sigla: 'TO', codigo: '17', nome: 'Tocantins', bbox: [-50.8, -13.5, -45.7, -5.1] };
 const palmas = { codigo: '1721000', nome: 'Palmas', bbox: [-48.5, -10.5, -47.8, -9.9] };
@@ -65,6 +65,16 @@ test('camada suspensa não oferece recorte, com ou sem estado', () => {
   const c = { ...semUF, estado: 'TO', suspensa: 'fora do ar' };
   assert.equal(modoRecorte(c, null), 'suspensa');
   assert.equal(modoRecorte(c, { uf: TO, municipio: palmas }), 'suspensa');
+});
+
+test('camada por ano troca a tabela, o período e o nome', () => {
+  const c = { nome: 'Focos', ogc: { base: 'b', camada: 'f_{ANO}_x', anos: { de: 1998, ate: 2025 } } };
+  const hoje = new Date(2026, 11, 30);
+  const velho = comAno(c, 2010, hoje);
+  assert.deepEqual([velho.ogc.camada, velho.ogc.tempo, velho.nome, velho.ano], ['f_2010_x', '2010-01-01/2010-12-31', 'Focos, 2010', 2010]);
+  for (const ano of [null, 1997, 2026]) assert.equal(comAno(c, ano, hoje).ogc.camada, 'f_ano_atual_x');
+  assert.equal(comAno(c, null, hoje).ano, 2026);
+  assert.equal(comAno(semUF, 2010), semUF);
 });
 
 test('arquivos por UF', () => {

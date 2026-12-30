@@ -20,7 +20,7 @@ button:hover{background:var(--fundo)}
 .marca h1{font:600 2rem/1 "Barlow Condensed",Barlow,sans-serif}
 .marca p{color:var(--tinta-2);margin-top:.2rem}
 .filtros{flex:1 1 34rem;display:grid;grid-template-columns:minmax(12rem,1.6fr) minmax(9rem,1fr) minmax(10rem,1fr);gap:.75rem}
-.campo span{display:block;font-size:.875rem;font-weight:500;margin-bottom:.2rem}
+.campo span,.campo label{display:block;font-size:.875rem;font-weight:500;margin-bottom:.2rem}
 .campo input,.campo select{width:100%;height:44px;padding:0 .7rem;border:1px solid var(--tinta-2);border-radius:4px;background:var(--papel)}
 .campo input:disabled{background:var(--fundo);color:var(--tinta-2);border-color:var(--linha)}
 
@@ -56,6 +56,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(21rem,27rem) 
 .detalhe .texto>p{margin-top:.4rem;max-width:62ch}
 .ficha{display:grid;grid-template-columns:auto 1fr;gap:.25rem 1rem;font-size:.95rem}
 .ficha dt{color:var(--tinta-2)}
+.detalhe .texto>.ano{max-width:14rem;margin-top:.9rem}
 .baixar{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}
 .baixar a,.baixar button{display:inline-flex;align-items:center;min-height:44px;padding:.4rem 1rem;border:1px solid var(--mata);border-radius:4px;text-decoration:none;font-weight:500}
 .baixar a:not(.primario):hover{background:var(--ativo)}

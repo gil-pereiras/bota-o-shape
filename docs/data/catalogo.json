@@ -30,7 +30,7 @@
   },
   {
    "id": "desmatamento",
-   "nome": "Desmatamento e embargos"
+   "nome": "Desmatamento, fogo e embargos"
   },
   {
    "id": "fundiario",
@@ -796,6 +796,30 @@
    ]
   },
   {
+   "id": "curvas-nivel",
+   "nome": "Curvas de nível (1:1.000.000)",
+   "tema": "fisico",
+   "fonte": "ibge",
+   "geometria": "linha",
+   "cor": "#9c6b3c",
+   "descricao": "Curvas de nível do Brasil inteiro, para mapas de estado ou região.",
+   "pagina": "https://www.ibge.gov.br/geociencias/cartas-e-mapas/bases-cartograficas-continuas/15759-brasil.html",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CCAR:BCIM_Curva_Nivel_L"
+   },
+   "escala": "1:1.000.000",
+   "pesado": true,
+   "tags": [
+    "altimetria",
+    "altitude",
+    "relevo",
+    "BCIM",
+    "topografia"
+   ],
+   "observacao": "Generalizada demais para município ou imóvel."
+  },
+  {
    "id": "clima",
    "nome": "Climas do Brasil",
    "tema": "fisico",
@@ -1365,6 +1389,86 @@
     "degradação"
    ],
    "observacao": "Alertas não servem para calcular taxa anual. Para isso, use o PRODES."
+  },
+  {
+   "id": "focos-calor",
+   "nome": "Focos de calor",
+   "tema": "desmatamento",
+   "fonte": "inpe",
+   "geometria": "ponto",
+   "cor": "#dd4b36",
+   "descricao": "Fogo detectado pelo satélite de referência do INPE, com data, hora, bioma, município e risco de fogo.",
+   "pagina": "https://terrabrasilis.dpi.inpe.br/queimadas/portal/dados-abertos/",
+   "ogc": {
+    "base": "https://terrabrasilis.dpi.inpe.br/queimadas/geoserver/dados_abertos/ows",
+    "camada": "dados_abertos:focos_{ANO}_br_satref",
+    "anos": {
+     "de": 1998,
+     "ate": 2025
+    },
+    "uf": {
+     "campo": "id_1",
+     "modo": "codigo"
+    },
+    "municipio": {
+     "campo": "id_2"
+    },
+    "formatos": [
+     "geojson",
+     "shp",
+     "kml",
+     "csv"
+    ]
+   },
+   "resolucao": "1 km",
+   "pesado": true,
+   "tags": [
+    "queimada",
+    "incêndio",
+    "fogo",
+    "BDQueimadas",
+    "hotspot",
+    "AQUA"
+   ],
+   "observacao": "Cada ponto indica fogo em um quadrado de cerca de 1 km, não o tamanho da queimada. Para área queimada, use a camada do MapBiomas. O satélite mudou em 4 de julho de 2002: não compare os anos anteriores com os seguintes. Prefira o GeoJSON, que o QGIS abre direto (se aparecer na tela, salve com Ctrl+S). O shapefile falha com frequência no servidor do INPE: se vier erro, tente de novo.",
+   "formato": "GeoJSON"
+  },
+  {
+   "id": "focos-48h",
+   "nome": "Focos de calor das últimas 48 horas",
+   "tema": "desmatamento",
+   "fonte": "inpe",
+   "geometria": "ponto",
+   "cor": "#f08c00",
+   "descricao": "Fogo recente detectado por todos os satélites que o INPE acompanha.",
+   "pagina": "https://terrabrasilis.dpi.inpe.br/queimadas/portal/dados-abertos/",
+   "ogc": {
+    "base": "https://terrabrasilis.dpi.inpe.br/queimadas/geoserver/dados_abertos/ows",
+    "camada": "dados_abertos:focos_48h_br_todosats",
+    "uf": {
+     "campo": "id_1",
+     "modo": "codigo"
+    },
+    "municipio": {
+     "campo": "id_2"
+    },
+    "formatos": [
+     "geojson",
+     "shp",
+     "kml",
+     "csv"
+    ]
+   },
+   "ano": 2026,
+   "tags": [
+    "queimada",
+    "incêndio",
+    "fogo",
+    "tempo real",
+    "GOES"
+   ],
+   "observacao": "Serve para acompanhar e combater o fogo. O mesmo incêndio aparece várias vezes, por isso não use para estatística. Prefira o GeoJSON, que o QGIS abre direto (se aparecer na tela, salve com Ctrl+S). O shapefile falha com frequência no servidor do INPE: se vier erro, tente de novo.",
+   "formato": "GeoJSON"
   },
   {
    "id": "embargos-ibama",

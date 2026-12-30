@@ -47,6 +47,7 @@ Inclua um item em `camadas`, no `catalogo.json`. Se o órgão tem GeoServer, use
 
 - `ogc.uf` informa o campo de estado e como ele é preenchido: `igual` (TO), `contem` (TO,MA), `codigo` (17) ou `nome_ou_sigla`. Sem ele, o recorte usa o retângulo do estado.
 - `ogc.limite` e `ogc.ordem` (campo identificador) dividem o download em partes quando o servidor corta o arquivo. O INPE, por exemplo, entrega no máximo 50.000 polígonos e não avisa. O `verificar.py` acusa quando falta essa configuração.
+- `ogc.anos` (`de`, `ate`) é para serviços com uma tabela por ano, como os focos de calor. `{ANO}` no nome da camada é trocado pelo ano ou por `ano_atual`. Quando um ano fecha, aumente `ate`: o `verificar.py` lembra disso.
 - `arquivos` serve para links diretos. `{UF}` no endereço é trocado pela sigla do estado.
 - `estado: "TO"` marca camadas que só cobrem um estado: o arquivo vem inteiro, sem filtro, e o site avisa quando outro estado está escolhido.
 - `ogc.campos` limita as colunas do arquivo. É usado para deixar de fora nome e endereço de pessoas.
@@ -71,6 +72,7 @@ python3 scripts/verificar.py biomas
 - O recorte por retângulo traz feições vizinhas. O corte exato é feito no QGIS.
 - O MapBiomas distribui imagens por uma pasta no Google Drive e pela plataforma dele, que recorta por município. O `verificar.py` não testa esses links.
 - As camadas da CIGMA (Tocantins) vêm em GeoJSON do Tocantins inteiro. São os arquivos que alimentam os mapas do portal, então os endereços podem mudar.
+- O servidor de focos de calor do INPE erra cerca de metade dos pedidos de shapefile, ao acaso (teste de 30/12/2026). Por isso essas camadas oferecem o GeoJSON primeiro, com `ogc.formatos`.
 - CAR, cavernas (CANIE) e imóveis do Incra exigem captcha, login ou formulário. O catálogo leva até a página certa.
 - O servidor da Funai envia o certificado incompleto. Navegadores costumam contornar isso, mas o `verificar.py` não consegue testar essas camadas.
 

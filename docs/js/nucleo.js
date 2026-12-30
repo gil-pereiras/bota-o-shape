@@ -39,6 +39,19 @@ export function modoRecorte(camada, recorte) {
   return 'inteiro';
 }
 
+// Camadas com uma tabela por ano (`ogc.anos`): devolve a camada do ano pedido ou, sem ele, a do ano atual.
+export function comAno(camada, ano = null, hoje = new Date()) {
+  const anos = camada.ogc?.anos;
+  if (!anos) return camada;
+  const passado = ano >= anos.de && ano <= anos.ate ? Number(ano) : null;
+  const n = passado ?? hoje.getFullYear();
+  return {
+    ...camada, ano: n, nome: `${camada.nome}, ${n}`,
+    // Sem o período, o INPE desenha no mapa só o último dia do ano.
+    ogc: { ...camada.ogc, camada: camada.ogc.camada.replace('{ANO}', passado ?? 'ano_atual'), tempo: `${n}-01-01/${n}-12-31` },
+  };
+}
+
 export function filtroCQL(ogc, { uf, municipio }) {
   if (municipio && ogc.municipio) return `${ogc.municipio.campo}='${municipio.codigo}'`;
   const { campo, modo } = ogc.uf;

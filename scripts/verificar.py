@@ -36,27 +36,42 @@ def local(motivo):
     return any(m in motivo for m in ("CERTIFICATE_VERIFY_FAILED", "Tunnel connection failed", "Connection reset", "UNEXPECTED_EOF"))
 
 
+def principal(ogc):
+    """Assinatura do formato oferecido no primeiro botão do site."""
+    return GEOJSON if ogc.get("formatos", ["shp"])[0] == "geojson" else b"PK"
+
+
 def wfs(ogc, **extra):
     p = dict(service="WFS", version="1.0.0", request="GetFeature", typeName=ogc["camada"],
-             outputFormat="SHAPE-ZIP", maxFeatures="1", **extra)
+             outputFormat="application/json" if principal(ogc) == GEOJSON else "SHAPE-ZIP", maxFeatures="1", **extra)
     if "campos" in ogc:
         p["propertyName"] = ",".join(ogc["campos"])
     return ogc["base"] + "?" + urllib.parse.urlencode(p)
 
 
+def do_ano(c, ano):
+    """Camada com uma tabela por ano: troca {ANO} no nome."""
+    return {**c, "ogc": {**c["ogc"], "camada": c["ogc"]["camada"].replace("{ANO}", str(ano))}}
+
+
 def testes(c, uf):
+    anos = c.get("ogc", {}).get("anos")
+    if anos:
+        for ano in range(anos["de"], anos["ate"] + 1):
+            yield f"download de {ano}", wfs(do_ano(c, ano)["ogc"]), principal(c["ogc"])
+        c = do_ano(c, "ano_atual")
     if "ogc" in c:
         o = c["ogc"]
-        yield "download", wfs(o), b"PK"
+        yield "download", wfs(o), principal(c["ogc"])
         regra = o.get("uf")
         if regra:
             campo, modo = regra["campo"], regra["modo"]
             cql = {"contem": f"{campo} LIKE '%{uf['sigla']}%'", "codigo": f"{campo}='{uf['codigo']}'",
                    "nome_ou_sigla": f"{campo} IN ('{uf['nome'].upper()}','{uf['sigla']}')"}.get(modo, f"{campo}='{uf['sigla']}'")
-            yield "recorte por UF", wfs(o, CQL_FILTER=cql), b"PK"
+            yield "recorte por UF", wfs(o, CQL_FILTER=cql), principal(c["ogc"])
         if "municipio" in o:
-            yield "recorte por município", wfs(o, CQL_FILTER=f"{o['municipio']['campo']}='{MUNICIPIO_TESTE}'"), b"PK"
-        yield "recorte por retângulo", wfs(o, bbox=",".join(map(str, uf["bbox"]))), b"PK"
+            yield "recorte por município", wfs(o, CQL_FILTER=f"{o['municipio']['campo']}='{MUNICIPIO_TESTE}'"), principal(c["ogc"])
+        yield "recorte por retângulo", wfs(o, bbox=",".join(map(str, uf["bbox"]))), principal(c["ogc"])
         if o.get("wms", True):
             yield "mapa", o["base"] + "?" + urllib.parse.urlencode(dict(
                 service="WMS", version="1.1.1", request="GetMap", layers=o["camada"], styles="", srs="EPSG:3857",
@@ -89,7 +104,7 @@ def corte_silencioso(c):
 def verificar(c, uf):
     falhas = []
     suspensa = "suspensa" in c  # uma tentativa basta para saber se o serviço voltou
-    if "ogc" in c and not suspensa and (corte := corte_silencioso(c)):
+    if "ogc" in c and not suspensa and (corte := corte_silencioso(do_ano(c, "ano_atual"))):
         falhas.append(corte)
     for nome, url, assinatura in list(testes(c, uf))[:1 if suspensa else None]:
         corpo, erro = inicio(url, tentativas=1 if suspensa else 3)
@@ -123,6 +138,9 @@ def main():
                 linhas += [f"       {f['teste']} | {f['motivo']}\n        {f['url']}".replace("\r", "") for f in r.get("falhas", [])]
                 if r["situacao"] == "ok" and next(c for c in camadas if c["id"] == cid).get("suspensa"):
                     linhas.append("       voltou a funcionar: tire \"suspensa\" do catálogo")
+                anos = next(c for c in camadas if c["id"] == cid).get("ogc", {}).get("anos")
+                if anos and anos["ate"] < datetime.date.today().year - 1:
+                    linhas.append(f"       o ano {anos['ate'] + 1} já fechou: atualize ogc.anos.ate no catálogo")
                 print("\n".join(linhas), flush=True)
 
     with ThreadPoolExecutor(len(filas) or 1) as ex:
