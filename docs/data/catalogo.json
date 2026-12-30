@@ -760,7 +760,7 @@
     "CPRM",
     "SIAGAS"
    ],
-   "observacao": "O cadastro não tem todos os poços que existem. Níveis e vazões podem vir em branco: confira a ficha, no campo “url”."
+   "observacao": "O cadastro não tem todos os poços que existem. Níveis e vazões podem vir em branco (asteriscos no Shapefile): confira a ficha, no campo “url”."
   },
   {
    "id": "pedologia",

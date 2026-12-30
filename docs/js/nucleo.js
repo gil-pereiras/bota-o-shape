@@ -3,6 +3,12 @@
 export const normalizar = (t) =>
   String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
+// Acha o município pelo nome digitado, com ou sem acento e com ou sem a UF no fim: "Gurupi (TO)", "gurupi - to".
+export function acharMunicipio(municipios, sigla, texto) {
+  const nome = normalizar(texto).replace(new RegExp(`[\\s,(/-]+${sigla.toLowerCase()}\\)?$`), '');
+  return municipios.find((m) => m[2] === sigla && normalizar(m[1]) === nome) ?? null;
+}
+
 export function buscar(camadas, { texto = '', tema = '' } = {}, fontes = {}) {
   const termos = normalizar(texto).split(/\s+/).filter(Boolean);
   return camadas.filter((c) => {
@@ -104,11 +110,24 @@ export function nomePasta({ codigo, nome }, { nomes, faltam }) {
 }
 
 export const FORMATOS = {
-  shp: { rotulo: 'Shapefile', saida: 'SHAPE-ZIP' },
-  geojson: { rotulo: 'GeoJSON', saida: 'application/json' },
-  kml: { rotulo: 'KML', saida: 'application/vnd.google-earth.kml+xml' },
-  csv: { rotulo: 'CSV', saida: 'csv' },
+  shp: { rotulo: 'Shapefile', saida: 'SHAPE-ZIP', ext: 'zip' },
+  geojson: { rotulo: 'GeoJSON', saida: 'application/json', ext: 'geojson' },
+  kml: { rotulo: 'KML', saida: 'application/vnd.google-earth.kml+xml', ext: 'kml' },
+  csv: { rotulo: 'CSV', saida: 'csv', ext: 'csv' },
 };
+
+// Nome do arquivo baixado: a camada, o ano e o lugar que de fato vem nele.
+export function nomeArquivo(camada, recorte = null, ext = 'zip', parte = null) {
+  const modo = modoRecorte(camada, recorte);
+  const { uf, municipio } = recorte ?? {};
+  const recorta = modo === 'retangulo' || modo === 'atributo';
+  const soUF = modo === 'atributo' && (camada.ogc.sempreUF || !camada.ogc.municipio);
+  const lugar = !recorta ? (camada.estado ? 'estado-inteiro' : 'brasil')
+    : municipio && !soUF ? `${municipio.nome} ${uf.sigla}` : uf.sigla;
+  const slug = (t) => normalizar(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return [camada.id, camada.ogc?.anos && camada.ano, slug(lugar), parte !== null && `parte-${parte + 1}`]
+    .filter(Boolean).join('_') + `.${ext}`;
+}
 
 function comRecorte(p, camada, recorte) {
   const modo = modoRecorte(camada, recorte);
@@ -123,6 +142,7 @@ export function urlWFS(camada, formato = 'shp', recorte = null, parte = null) {
     service: 'WFS', version: '1.0.0', request: 'GetFeature',
     typeName: camada.ogc.camada, outputFormat: FORMATOS[formato].saida,
   });
+  p.set('format_options', `filename:${nomeArquivo(camada, recorte, FORMATOS[formato].ext, parte)}`);
   if (camada.ogc.campos) p.set('propertyName', camada.ogc.campos.join(','));
   if (parte !== null) {
     p.set('maxFeatures', camada.ogc.limite);

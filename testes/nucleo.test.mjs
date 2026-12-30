@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { comAno, buscar, downloads, downloadsEmPartes, folhasDoRecorte, nomePasta, urlContagem, urlCarta, urlFolha, urlWCS, modoRecorte, referencia, urlWFS } from '../docs/js/nucleo.js';
+import { acharMunicipio, comAno, nomeArquivo, buscar, downloads, downloadsEmPartes, folhasDoRecorte, nomePasta, urlContagem, urlCarta, urlFolha, urlWCS, modoRecorte, referencia, urlWFS } from '../docs/js/nucleo.js';
 
 const TO = { sigla: 'TO', codigo: '17', nome: 'Tocantins', bbox: [-50.8, -13.5, -45.7, -5.1] };
 const palmas = { codigo: '1721000', nome: 'Palmas', bbox: [-48.5, -10.5, -47.8, -9.9] };
@@ -115,6 +115,25 @@ test('SGB: só oferece o que foi mapeado, com o nome que o órgão usa', () => {
   assert.equal(modoRecorte(cartas, { uf: { ...TO, codigo: '17' }, municipio: { codigo: '1721000' } }), 'carta');
   assert.equal(modoRecorte(cartas, assu), 'vazio');
   assert.equal(urlCarta(cartas, { codigo: '1721000' }), 'https://rigeo.sgb.gov.br/handle/doc/21792');
+});
+
+test('nome do arquivo diz a camada e o lugar que vem nele', () => {
+  const r = { uf: TO, municipio: { ...palmas, nome: "Pau D'Arco" } };
+  const c = (ogc, mais) => ({ id: 'x', ogc: { base: 'https://a/ows', camada: 'c', ...ogc }, ...mais });
+  assert.equal(nomeArquivo(c(), r), 'x_pau-d-arco-to.zip');
+  assert.equal(nomeArquivo(c(), { uf: TO }), 'x_to.zip');
+  assert.equal(nomeArquivo(c()), 'x_brasil.zip');
+  assert.equal(nomeArquivo(c({ uf: { campo: 'u' } }), r, 'csv', 1), 'x_pau-d-arco-to_parte-2.csv');
+  assert.equal(nomeArquivo(c({ uf: { campo: 'u' }, sempreUF: true }), r), 'x_to.zip');
+  assert.equal(nomeArquivo(c({}, { estado: 'TO' }), { uf: TO }), 'x_estado-inteiro.zip');
+  assert.equal(param(urlWFS(c(), 'geojson', r), 'format_options'), 'filename:x_pau-d-arco-to.geojson');
+});
+
+test('acha o município como a pessoa digita', () => {
+  const l = [['1', 'Gurupi', 'TO'], ['2', 'Araguaína', 'TO'], ['3', 'Porto', 'PI'], ['4', 'Porto Nacional', 'TO']];
+  for (const t of ['Gurupi', ' gurupi ', 'Gurupi (TO)', 'gurupi - to', 'Gurupi/TO', 'Gurupi, TO']) assert.equal(acharMunicipio(l, 'TO', t)?.[0], '1', t);
+  assert.equal(acharMunicipio(l, 'TO', 'araguaina')[0], '2');
+  for (const t of ['Porto', 'Guru', '']) assert.equal(acharMunicipio(l, 'TO', t), null, t);
 });
 
 test('raster do GeoServer sai recortado pelo município', () => {

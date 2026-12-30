@@ -1,4 +1,4 @@
-import { buscar, comAno, downloads, downloadsEmPartes, filtroCQL, folhasDoRecorte, modoRecorte, nomePasta, normalizar, referencia, urlCarta, urlContagem, urlFolha } from './nucleo.js';
+import { acharMunicipio, buscar, comAno, downloads, downloadsEmPartes, filtroCQL, folhasDoRecorte, modoRecorte, nomePasta, normalizar, referencia, urlCarta, urlContagem, urlFolha } from './nucleo.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...filhos) => {
@@ -14,7 +14,7 @@ const ler = (arq) => fetch(`data/${arq}.json`).then((r) => {
 let cat, terr, status, grades, sgb, mapa, contorno;
 const porId = new Map(); // camadas já com o ano escolhido
 const imagens = new Map(); // id da camada -> { overlay, pedido, situacao }
-const estado = { texto: '', ativa: null, marcadas: new Set(), uf: null, municipio: null, ano: null };
+const estado = { texto: '', ativa: null, marcadas: new Set(), uf: null, municipio: null, naoAchado: '', ano: null, padrao: true };
 const recorte = () => (estado.uf ? { uf: estado.uf, municipio: estado.municipio } : null);
 const nomeRecorte = () => (estado.municipio ? `${estado.municipio.nome} (${estado.uf.sigla})` : estado.uf?.nome ?? 'Brasil inteiro');
 
@@ -47,7 +47,11 @@ function desenharLista() {
 function itemLista(c) {
   const caixa = el('input', { type: 'checkbox', checked: estado.marcadas.has(c.id) });
   caixa.setAttribute('aria-label', `Marcar ${c.nome}`);
-  caixa.addEventListener('change', () => marcar([c.id], caixa.checked));
+  caixa.addEventListener('change', () => {
+    // Marcar também abre a camada, para o botão de baixar ser sempre o da última escolhida.
+    if (caixa.checked) { estado.ativa = c.id; estado.padrao = false; }
+    marcar([c.id], caixa.checked);
+  });
   const abrir = el('button', { type: 'button', className: 'abrir' },
     simbolo(c), el('span', { textContent: c.nome }), el('small', { textContent: cat.fontes[c.fonte].sigla }));
   abrir.addEventListener('click', () => ativar(c.id, true));
@@ -161,6 +165,10 @@ async function preencherLinks(c, caixa, nota, resumido) {
   const mostrar = (lista) => caixa.replaceChildren(...lista.map((d, i) =>
     link(d.url, i || d.rotulo.startsWith('Parte') ? d.rotulo : `Baixar ${d.rotulo}`, !i && (c.ogc || c.wcs) && !resumido ? 'primario' : '')));
   if (c.suspensa) return caixa.replaceChildren();
+  if (estado.naoAchado) {
+    nota.textContent = `Não há município “${estado.naoAchado}” em ${estado.uf.nome}. Corrija o nome ou apague o campo para baixar o estado.`;
+    return caixa.replaceChildren();
+  }
   const modo = modoRecorte(c, recorte());
   if (modo === 'escolher' || modo === 'vazio') return caixa.replaceChildren();
   if (modo === 'carta') return caixa.replaceChildren(link(urlCarta(c, estado.municipio), `Abrir a carta de ${estado.municipio.nome}`, resumido ? '' : 'primario'));
@@ -233,7 +241,7 @@ function desenharDetalhe() {
     ['Fonte', link(c.pagina, f.nome)], ['Escala', c.escala], ['Resolução', c.resolucao], ['Versão', c.ano],
     ['Formato', c.ogc ? 'Shapefile, GeoJSON, KML ou CSV' : c.formato ?? (c.portal ? null : 'Shapefile')], ['Situação', situacao(c)],
   ].filter(([, v]) => v);
-  const explica = c.ogc?.limite && !estado.uf ? '' : EXPLICA[modoRecorte(c, recorte())](c);
+  const explica = estado.naoAchado || (c.ogc?.limite && !estado.uf) ? '' : EXPLICA[modoRecorte(c, recorte())](c);
   const caixa = el('div', { className: 'baixar' });
   const nota = el('p', { className: 'nota' });
   nota.setAttribute('role', 'status');
@@ -373,7 +381,7 @@ function atualizar() {
   $('selecao').hidden = !n;
   $('selecao-texto').textContent = `${n} ${n === 1 ? 'camada marcada' : 'camadas marcadas'}, ${nomeRecorte()}`;
   const p = new URLSearchParams();
-  if (estado.ativa) p.set('camada', estado.ativa);
+  if (estado.ativa && !estado.padrao) p.set('camada', estado.ativa);
   if (estado.uf) p.set('uf', estado.uf.sigla);
   if (estado.municipio) p.set('mun', estado.municipio.codigo);
   if (estado.ano) p.set('ano', estado.ano);
@@ -383,6 +391,7 @@ function atualizar() {
 
 function ativar(id, abrirPainel) {
   estado.ativa = id;
+  estado.padrao = false;
   if (abrirPainel && matchMedia('(max-width:820px)').matches) {
     document.body.classList.add('ver-painel');
     scrollTo(0, 0);
@@ -400,6 +409,7 @@ function marcar(ids, sim) {
 function escolherUF(sigla) {
   estado.uf = terr.ufs.find((u) => u.sigla === sigla) ?? null;
   estado.municipio = null;
+  estado.naoAchado = '';
   const campo = $('municipio');
   campo.value = '';
   campo.disabled = !estado.uf;
@@ -408,10 +418,8 @@ function escolherUF(sigla) {
   $('lista-municipios').replaceChildren(...terr.municipios.filter((m) => m[2] === sigla).map((m) => el('option', { value: m[1] })));
 }
 
-function escolherMunicipio(teste) {
-  const m = terr.municipios.find((x) => x[2] === estado.uf?.sigla && teste(x));
+function escolherMunicipio(m) {
   estado.municipio = m ? { codigo: m[0], nome: m[1], bbox: m[3] } : null;
-  if (m) $('municipio').value = m[1];
 }
 
 function abrirPacote() {
@@ -454,12 +462,24 @@ function ligarEventos() {
     sincronizarLista();
   });
   $('uf').addEventListener('change', (e) => { escolherUF(e.target.value); enquadrar(); atualizar(); });
-  $('municipio').addEventListener('change', (e) => {
-    const nome = normalizar(e.target.value);
-    escolherMunicipio((m) => normalizar(m[1]) === nome);
-    if (nome && !estado.municipio) avisar(`Não há município “${e.target.value}” em ${estado.uf.nome}`);
+  // Vale já na digitação: se só valesse ao sair do campo, o painel seria refeito no meio do clique em "Baixar", e o clique se perderia.
+  const lerMunicipio = (texto) => {
+    const m = acharMunicipio(terr.municipios, estado.uf.sigla, texto);
+    const naoAchado = m ? '' : texto;
+    if ((m?.[0] ?? '') === (estado.municipio?.codigo ?? '') && naoAchado === estado.naoAchado) return;
+    escolherMunicipio(m);
+    estado.naoAchado = naoAchado;
     enquadrar();
     atualizar();
+  };
+  $('municipio').addEventListener('input', (e) => {
+    const texto = e.target.value.trim();
+    if (!texto || acharMunicipio(terr.municipios, estado.uf.sigla, texto)) lerMunicipio(texto);
+  });
+  $('municipio').addEventListener('change', (e) => {
+    lerMunicipio(e.target.value.trim());
+    if (estado.municipio) e.target.value = estado.municipio.nome;
+    if (estado.naoAchado) avisar(`Não há município “${estado.naoAchado}” em ${estado.uf.nome}`);
   });
   $('voltar').addEventListener('click', () => document.body.classList.remove('ver-painel'));
   $('limpar').addEventListener('click', () => marcar([...estado.marcadas], false));
@@ -484,14 +504,18 @@ async function iniciar() {
     b.dataset.i = i;
     return b;
   }));
+  // No celular, um link que já traz a camada abre direto no mapa dela.
+  estado.padrao = !porId.has(p.get('camada'));
+  if (!estado.padrao && matchMedia('(max-width:820px)').matches) document.body.classList.add('ver-painel');
   mapa = L.map('mapa', { zoomSnap: 0.25, minZoom: 3 });
   mapa.attributionControl.setPrefix(false);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, opacity: 0.55, attribution: '© colaboradores do OpenStreetMap' }).addTo(mapa);
 
   if (p.get('uf')) escolherUF(p.get('uf'));
-  if (p.get('mun')) escolherMunicipio((m) => m[0] === p.get('mun'));
+  if (p.get('mun')) escolherMunicipio(terr.municipios.find((m) => m[2] === estado.uf?.sigla && m[0] === p.get('mun')));
+  $('municipio').value = estado.municipio?.nome ?? '';
   for (const id of (p.get('marcadas') ?? '').split('.')) if (porId.has(id)) estado.marcadas.add(id);
-  estado.ativa = porId.has(p.get('camada')) ? p.get('camada') : 'biomas';
+  estado.ativa = estado.padrao ? 'biomas' : p.get('camada');
   enquadrar();
   ligarEventos();
   desenharLista();
