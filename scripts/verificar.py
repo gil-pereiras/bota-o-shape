@@ -83,6 +83,10 @@ def testes(c, uf):
         yield "mapa", c["wms"]["base"] + "?" + urllib.parse.urlencode(dict(
             service="WMS", version="1.1.1", request="GetMap", layers=c["wms"]["camada"], styles="", srs="EPSG:3857",
             bbox="-5390000,-1170000,-5380000,-1160000", width=64, height=64, format="image/png", transparent="true")), b"\x89PNG"
+    if "wcs" in c:
+        yield "imagem de Palmas", c["wcs"]["base"] + "?" + urllib.parse.urlencode([
+            ("service", "WCS"), ("version", "2.0.1"), ("request", "GetCoverage"), ("coverageId", c["wcs"]["camada"]),
+            ("format", "image/geotiff"), ("subset", "Long(-48.35,-48.3)"), ("subset", "Lat(-10.2,-10.15)")]), (b"II*\0", b"MM\0*")
     if "cartas" in c:
         yield "carta de Palmas", f"https://rigeo.sgb.gov.br/handle/doc/{mapeados()[c['id']][MUNICIPIO_TESTE]}", (b"<!DOCTYPEhtml", b"<html")
     if "folhas" in c:

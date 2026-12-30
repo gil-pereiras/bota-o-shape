@@ -159,7 +159,7 @@ const num = (n) => n.toLocaleString('pt-BR');
 // por isso essas camadas são contadas antes e divididas em partes.
 async function preencherLinks(c, caixa, nota, resumido) {
   const mostrar = (lista) => caixa.replaceChildren(...lista.map((d, i) =>
-    link(d.url, i || d.rotulo.startsWith('Parte') ? d.rotulo : `Baixar ${d.rotulo}`, !i && c.ogc && !resumido ? 'primario' : '')));
+    link(d.url, i || d.rotulo.startsWith('Parte') ? d.rotulo : `Baixar ${d.rotulo}`, !i && (c.ogc || c.wcs) && !resumido ? 'primario' : '')));
   if (c.suspensa) return caixa.replaceChildren();
   const modo = modoRecorte(c, recorte());
   if (modo === 'escolher' || modo === 'vazio') return caixa.replaceChildren();
@@ -282,7 +282,8 @@ function urlMapa(c, limites, tam) {
     p.set('styles', '');
     return `${c.wms.base}?${p}`;
   }
-  p.set('SLD_BODY', sld(c));
+  if (c.ogc.coresOficiais) p.set('styles', '');
+  else p.set('SLD_BODY', sld(c));
   if (modoRecorte(c, recorte()) === 'atributo') p.set('CQL_FILTER', filtroCQL(c.ogc, recorte(), c.cobertura));
   if (c.ogc.tempo) p.set('time', c.ogc.tempo);
   return `${c.ogc.base}?${p}`;

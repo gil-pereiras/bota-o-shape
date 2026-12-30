@@ -2628,6 +2628,95 @@
    "observacao": "O cadastro nacional do MMA (julho de 2026) lista só 2 UCs municipais no Tocantins. Confirme a lei de criação de cada uma."
   },
   {
+   "id": "aquiferos-to",
+   "nome": "Aquíferos do Tocantins (mapa hidrogeológico)",
+   "tema": "tocantins",
+   "estado": "TO",
+   "fonte": "sgb",
+   "geometria": "poligono",
+   "cor": "#4f8fc4",
+   "descricao": "Aquíferos do estado, com nome, tipo de rocha e produtividade, inclusive os que ficam por baixo do primeiro.",
+   "pagina": "https://opendata.sgb.gov.br/catalogue/#/dataset/843",
+   "ogc": {
+    "base": "https://opendata.sgb.gov.br/geoserver/ows",
+    "camada": "geonode:hidrogeologia_7da434886459d60f9676bcc395774d1c",
+    "coresOficiais": true
+   },
+   "escala": "1:500.000",
+   "ano": 2025,
+   "tags": [
+    "aquífero",
+    "água subterrânea",
+    "hidrogeologia",
+    "poço",
+    "Urucuia",
+    "Serra Grande",
+    "outorga",
+    "CPRM"
+   ],
+   "observacao": "A classe vai de 1 (produtividade muito alta) a 6 (pouco produtiva ou não aquífera). No mapa, azul é aquífero granular, verde é fraturado e marrom é a classe 6. Na escala do estado, não serve para locar poço."
+  },
+  {
+   "id": "infiltracao-to",
+   "nome": "Capacidade de infiltração dos solos do Tocantins",
+   "tema": "tocantins",
+   "estado": "TO",
+   "fonte": "sgb",
+   "geometria": "poligono",
+   "cor": "#3f9b6b",
+   "descricao": "Quanto a água da chuva entra no solo, de muito boa a muito ruim, com a classe de solo de cada área.",
+   "pagina": "https://opendata.sgb.gov.br/catalogue/",
+   "ogc": {
+    "base": "https://opendata.sgb.gov.br/geoserver/ows",
+    "camada": "geonode:mapa_hidrogeologico_to_capacidade_de_infiltracao_dos_solos",
+    "coresOficiais": true
+   },
+   "escala": "1:500.000",
+   "ano": 2025,
+   "tags": [
+    "infiltração",
+    "recarga",
+    "solo",
+    "drenagem",
+    "hidrogeologia",
+    "CPRM"
+   ],
+   "observacao": "No mapa: azul é muito boa, verde é boa, amarelo é moderada, laranja é ruim e vermelho é muito ruim."
+  },
+  {
+   "id": "vulnerabilidade-aquiferos-to",
+   "nome": "Vulnerabilidade natural dos aquíferos do Tocantins",
+   "tema": "tocantins",
+   "estado": "TO",
+   "fonte": "sgb",
+   "geometria": "imagem",
+   "cor": "#c0392b",
+   "descricao": "Facilidade com que uma contaminação na superfície chega à água subterrânea.",
+   "pagina": "https://opendata.sgb.gov.br/catalogue/",
+   "wcs": {
+    "base": "https://opendata.sgb.gov.br/geoserver/ows",
+    "camada": "geonode__mapa_hidrogeologico_to_vulnerabilidade_natural"
+   },
+   "wms": {
+    "base": "https://opendata.sgb.gov.br/geoserver/ows",
+    "camada": "geonode:mapa_hidrogeologico_to_vulnerabilidade_natural"
+   },
+   "formato": "GeoTIFF",
+   "resolucao": "90 m",
+   "ano": 2025,
+   "tags": [
+    "contaminação",
+    "aquífero",
+    "água subterrânea",
+    "posto",
+    "aterro",
+    "cemitério",
+    "hidrogeologia",
+    "CPRM"
+   ],
+   "observacao": "Valores da imagem e cores no mapa: 0 não aquífero (lilás), 2 baixa (verde), 3 média (amarelo), 4 alta (vermelho) e 5 extrema (preto). O arquivo do estado tem 63 MB e pode levar mais de um minuto; o de um município vem em segundos."
+  },
+  {
    "id": "solos-to",
    "nome": "Solos do Tocantins (1:1.000.000)",
    "tema": "tocantins",

@@ -36,6 +36,10 @@
   "situacao": "ok",
   "data": "2026-12-30"
  },
+ "aquiferos-to": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
  "areas-edificadas": {
   "situacao": "ok",
   "data": "2026-12-30"
@@ -165,6 +169,10 @@
   "data": "2026-12-30"
  },
  "imoveis-certificados-to": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "infiltracao-to": {
   "situacao": "ok",
   "data": "2026-12-30"
  },
@@ -373,6 +381,10 @@
   "data": "2026-12-30"
  },
  "vegetacao": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "vulnerabilidade-aquiferos-to": {
   "situacao": "ok",
   "data": "2026-12-30"
  }

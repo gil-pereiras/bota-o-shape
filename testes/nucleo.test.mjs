@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { comAno, buscar, downloads, downloadsEmPartes, folhasDoRecorte, nomePasta, urlContagem, urlCarta, urlFolha, modoRecorte, referencia, urlWFS } from '../docs/js/nucleo.js';
+import { comAno, buscar, downloads, downloadsEmPartes, folhasDoRecorte, nomePasta, urlContagem, urlCarta, urlFolha, urlWCS, modoRecorte, referencia, urlWFS } from '../docs/js/nucleo.js';
 
 const TO = { sigla: 'TO', codigo: '17', nome: 'Tocantins', bbox: [-50.8, -13.5, -45.7, -5.1] };
 const palmas = { codigo: '1721000', nome: 'Palmas', bbox: [-48.5, -10.5, -47.8, -9.9] };
@@ -117,6 +117,18 @@ test('SGB: só oferece o que foi mapeado, com o nome que o órgão usa', () => {
   assert.equal(urlCarta(cartas, { codigo: '1721000' }), 'https://rigeo.sgb.gov.br/handle/doc/21792');
 });
 
+test('raster do GeoServer sai recortado pelo município', () => {
+  const c = { estado: 'TO', wcs: { base: 'https://a/ows', camada: 'g__v' } };
+  assert.equal(modoRecorte(c, { uf: TO }), 'estado');
+  assert.equal(modoRecorte(c, { uf: TO, municipio: palmas }), 'retangulo');
+  assert.equal(modoRecorte(c, { uf: { sigla: 'MA' } }), 'fora');
+  assert.equal(new URL(urlWCS(c, { uf: TO })).searchParams.has('subset'), false);
+  const [x1, y1, x2, y2] = palmas.bbox;
+  const [{ rotulo, url }] = downloads(c, { uf: TO, municipio: palmas });
+  assert.equal(rotulo, 'GeoTIFF');
+  assert.deepEqual(new URL(url).searchParams.getAll('subset'), [`Long(${x1},${x2})`, `Lat(${y1},${y2})`]);
+});
+
 test('arquivos por UF', () => {
   assert.deepEqual(downloads(porUF).map((d) => d.url), ['https://a/BRASIL.zip']);
   assert.deepEqual(downloads(porUF, { uf: TO }).map((d) => d.url), ['https://a/TO.zip']);
@@ -139,7 +151,7 @@ test('catálogo é consistente', () => {
     assert.ok(cat.fontes[c.fonte], `${c.id}: fonte`);
     assert.match(c.pagina, /^https?:/, `${c.id}: página`);
     assert.ok(['poligono', 'linha', 'ponto', 'imagem'].includes(c.geometria), `${c.id}: geometria`);
-    assert.ok(c.ogc || c.arquivos?.length || c.portal || c.folhas || c.pasta || c.cartas, `${c.id}: sem download`);
+    assert.ok(c.ogc || c.arquivos?.length || c.portal || c.folhas || c.pasta || c.cartas || c.wcs, `${c.id}: sem download`);
     for (const { url } of c.arquivos ?? []) {
       assert.ok(/^https?:/.test(url) || existsSync(new URL(`../docs/${url}`, import.meta.url)), `${c.id}: ${url} não existe`);
     }

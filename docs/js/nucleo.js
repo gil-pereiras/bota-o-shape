@@ -45,6 +45,7 @@ export function modoRecorte(camada, recorte) {
   if (camada.estado && camada.estado !== recorte.uf.sigla) return 'fora';
   if (camada.portal) return 'portal';
   if (camada.estado && !recorte.municipio) return 'estado';
+  if (camada.wcs) return 'retangulo';
   if (camada.ogc) {
     const { uf, municipio, sempreUF } = camada.ogc;
     return (recorte.municipio && !sempreUF ? municipio : uf) ? 'atributo' : 'retangulo';
@@ -143,8 +144,22 @@ export function downloadsEmPartes(camada, recorte, total) {
   return Array.from({ length: n }, (_, i) => ({ rotulo: `Parte ${i + 1} de ${n}`, url: urlWFS(camada, 'shp', recorte, i) }));
 }
 
+// Raster de GeoServer (WCS): o servidor recorta a imagem pelo retângulo do município.
+export function urlWCS({ wcs }, recorte = null) {
+  const p = new URLSearchParams({
+    service: 'WCS', version: '2.0.1', request: 'GetCoverage', coverageId: wcs.camada, format: 'image/geotiff',
+  });
+  if (recorte?.municipio) {
+    const [x1, y1, x2, y2] = recorte.municipio.bbox;
+    p.append('subset', `Long(${x1},${x2})`);
+    p.append('subset', `Lat(${y1},${y2})`);
+  }
+  return `${wcs.base}?${p}`;
+}
+
 // Lista de downloads da camada, já com o recorte aplicado.
 export function downloads(camada, recorte = null) {
+  if (camada.wcs) return [{ rotulo: 'GeoTIFF', url: urlWCS(camada, recorte) }];
   if (camada.ogc) {
     return (camada.ogc.formatos ?? Object.keys(FORMATOS)).map((f) => ({
       rotulo: FORMATOS[f].rotulo, url: urlWFS(camada, f, recorte),

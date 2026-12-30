@@ -54,6 +54,8 @@ Inclua um item em `camadas`, no `catalogo.json`. Se o órgão tem GeoServer, use
 - `pasta` é o tema da FBDS, que separa os arquivos por município.
 - `ogc.municipio` com `modo: "nome"` filtra pelo nome do município, na grafia guardada em `data/sgb.json`. Onde o órgão não mapeou nada, o site avisa em vez de entregar um arquivo vazio.
 - `cartas: true` leva à página da carta do município no RIGEO. `wms` dá a prévia no mapa quando o órgão não libera o download pelo serviço.
+- `ogc.coresOficiais: true` mantém no mapa as cores do órgão, para camadas em que a cor separa classes.
+- `wcs` é para imagens (GeoTIFF) publicadas em GeoServer: o servidor recorta pelo retângulo do município. Use com `wms`, para a prévia.
 - `arquivos` serve para links diretos. `{UF}` no endereço é trocado pela sigla do estado.
 - `estado: "TO"` marca camadas que só cobrem um estado: o arquivo vem inteiro, sem filtro, e o site avisa quando outro estado está escolhido.
 - `ogc.campos` limita as colunas do arquivo. É usado para deixar de fora nome e endereço de pessoas.
