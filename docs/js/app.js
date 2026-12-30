@@ -14,7 +14,7 @@ const ler = (arq) => fetch(`data/${arq}.json${new URL(import.meta.url).search}`)
 let cat, terr, status, grades, sgb, mapa, contorno;
 const porId = new Map(); // camadas já com o ano escolhido
 const imagens = new Map(); // id da camada -> { overlay, pedido, situacao }
-const estado = { texto: '', ativa: null, marcadas: new Set(), uf: null, municipio: null, naoAchado: '', ano: null, padrao: true };
+const estado = { texto: '', ativa: null, marcadas: new Set(), uf: null, municipio: null, naoAchado: '', ano: null, padrao: true, abertos: new Set() };
 const recorte = () => (estado.uf ? { uf: estado.uf, municipio: estado.municipio } : null);
 const nomeRecorte = () => (estado.municipio ? `${estado.municipio.nome} (${estado.uf.sigla})` : estado.uf?.nome ?? 'Brasil inteiro');
 
@@ -40,7 +40,11 @@ function desenharLista() {
   $('lista').replaceChildren(...cat.temas.flatMap((t) => {
     const itens = achadas.filter((c) => c.tema === t.id);
     if (!itens.length) return [];
-    return el('section', { className: 'tema' }, el('h2', { textContent: t.nome }), el('ul', {}, ...itens.map(itemLista)));
+    const titulo = el('summary', {}, el('h2', { textContent: t.nome }), el('span', { className: 'conta' }));
+    // Durante a busca, tudo o que foi achado fica à mostra; depois volta como a pessoa deixou.
+    const tema = el('details', { className: 'tema', open: !!estado.texto || estado.abertos.has(t.id) }, titulo, el('ul', {}, ...itens.map(itemLista)));
+    titulo.addEventListener('click', () => { if (!estado.texto) estado.abertos[tema.open ? 'delete' : 'add'](t.id); });
+    return tema;
   }));
 }
 
@@ -49,12 +53,12 @@ function itemLista(c) {
   caixa.setAttribute('aria-label', `Marcar ${c.nome}`);
   caixa.addEventListener('change', () => {
     // Marcar também abre a camada, para o botão de baixar ser sempre o da última escolhida.
-    if (caixa.checked) { estado.ativa = c.id; estado.padrao = false; }
+    if (caixa.checked) { estado.ativa = c.id; estado.padrao = false; estado.abertos.add(c.tema); }
     marcar([c.id], caixa.checked);
     if (caixa.checked) li.scrollIntoView({ block: 'nearest' });
   });
   const abrir = el('button', { type: 'button', className: 'abrir' },
-    simbolo(c), el('span', { textContent: c.nome }), el('small', { textContent: cat.fontes[c.fonte].sigla }));
+    simbolo(c), el('span', {}, c.nome, el('small', { textContent: cat.fontes[c.fonte].sigla })));
   abrir.addEventListener('click', () => ativar(c.id, true));
   // Só aparece no celular, na camada escolhida: lá o mapa e os downloads ficam em outra tela.
   const ver = botao('Ver mapa e baixar', () => ativar(c.id, true));
@@ -70,6 +74,13 @@ function sincronizarLista() {
     li.classList.toggle('ativa', ativa);
     li.querySelector('.abrir').setAttribute('aria-current', ativa);
     li.querySelector('input').checked = estado.marcadas.has(li.dataset.id);
+  }
+  for (const conta of document.querySelectorAll('.conta')) {
+    const caixas = [...conta.closest('.tema').querySelectorAll('input')];
+    const n = caixas.filter((x) => x.checked).length;
+    conta.textContent = n ? `${n} de ${caixas.length}` : caixas.length;
+    conta.title = n ? `${n} de ${caixas.length} marcadas` : `${caixas.length} camadas`;
+    conta.classList.toggle('tem', n > 0);
   }
   for (const b of $('kits').children) {
     b.setAttribute('aria-pressed', cat.kits[b.dataset.i].camadas.every((id) => estado.marcadas.has(id)));
@@ -245,21 +256,27 @@ function desenharDetalhe() {
     ['Fonte', link(c.pagina, f.nome)], ['Escala', c.escala], ['Resolução', c.resolucao], ['Versão', c.ano],
     ['Formato', c.ogc ? 'Shapefile, GeoJSON, KML ou CSV' : c.formato ?? (c.portal ? null : 'Shapefile')], ['Situação', situacao(c)],
   ].filter(([, v]) => v);
-  const explica = estado.naoAchado || (c.ogc?.limite && !estado.uf) ? '' : EXPLICA[modoRecorte(c, recorte())](c);
+  const modo = modoRecorte(c, recorte());
+  const contado = c.ogc?.limite && !estado.uf;
   const caixa = el('div', { className: 'baixar' });
   const nota = el('p', { className: 'nota' });
   nota.setAttribute('role', 'status');
   preencherLinks(c, caixa, nota);
+  // Sob o mapa fica só o necessário para baixar; o resto abre na janela "Sobre a camada".
   $('detalhe').replaceChildren(
     el('div', { className: 'texto' },
-      el('h2', { textContent: c.nome }), el('p', { textContent: c.descricao }),
-      c.ogc?.anos ? seletorAno(c) : null, caixa, nota,
-      explica ? el('p', { textContent: explica }) : null,
-      c.observacao ? el('p', { className: 'obs', textContent: c.observacao }) : null,
-      el('div', { className: 'acoes' },
-        botao('Copiar referência ABNT', () => copiar(referencia(c, f), 'Referência copiada')),
-        c.ogc && !c.suspensa ? botao('Copiar endereço WFS para o QGIS', () => copiar(`${c.ogc.base}?service=WFS&request=GetCapabilities`, `Endereço copiado. No QGIS, procure a camada ${c.ogc.camada}`)) : null)),
-    el('dl', { className: 'ficha' }, ...linhas.flatMap(([t, v]) => [el('dt', { textContent: t }), el('dd', {}, v instanceof Node ? v : String(v))])));
+      el('h2', { textContent: c.nome }),
+      estado.naoAchado ? null : el('p', { className: 'resumo', textContent: RESUMO[modo](c) }), nota),
+    ...(c.ogc?.anos ? [seletorAno(c)] : []), caixa,
+    botao('Sobre a camada', () => $('sobre').showModal()));
+  $('sobre-titulo').textContent = c.nome;
+  const explica = estado.naoAchado || contado ? '' : EXPLICA[modo](c);
+  $('sobre-corpo').replaceChildren(
+    ...[c.descricao, explica, c.observacao].filter(Boolean).map((textContent) => el('p', { textContent })),
+    el('dl', { className: 'ficha' }, ...linhas.flatMap(([t, v]) => [el('dt', { textContent: t }), el('dd', {}, v instanceof Node ? v : String(v))])),
+    el('div', { className: 'acoes' },
+      botao('Copiar referência ABNT', () => copiar(referencia(c, f), 'Referência copiada')),
+      c.ogc && !c.suspensa ? botao('Copiar endereço WFS para o QGIS', () => copiar(`${c.ogc.base}?service=WFS&request=GetCapabilities`, `Endereço copiado. No QGIS, procure a camada ${c.ogc.camada}`)) : null));
 }
 
 /* ---------- mapa ---------- */
@@ -373,6 +390,7 @@ function enquadrar() {
     contorno = L.rectangle(limites, { color: '#17262b', weight: 1.5, dashArray: '6 5', fill: false, interactive: false, pane: 'contorno' }).addTo(mapa);
   }
   mapa.fitBounds(limites, { animate: false });
+  estado.enquadrado = true;
 }
 
 /* ---------- ações ---------- */
@@ -396,6 +414,7 @@ function atualizar() {
 function ativar(id, abrirPainel) {
   estado.ativa = id;
   estado.padrao = false;
+  estado.abertos.add(porId.get(id).tema);
   if (abrirPainel && matchMedia('(max-width:820px)').matches) {
     document.body.classList.add('ver-painel');
     scrollTo(0, 0);
@@ -448,7 +467,7 @@ async function copiar(texto, recado) {
 
 function avisar(texto) {
   const r = $('recado');
-  ($('pacote').open ? $('pacote') : document.body).append(r);
+  (document.querySelector('dialog[open]') ?? document.body).append(r);
   r.textContent = texto;
   r.hidden = false;
   clearTimeout(relogio);
@@ -489,10 +508,21 @@ function ligarEventos() {
   $('limpar').addEventListener('click', () => marcar([...estado.marcadas], false));
   $('abrir-pacote').addEventListener('click', abrirPacote);
   $('fechar-pacote').addEventListener('click', () => $('pacote').close());
+  $('fechar-sobre').addEventListener('click', () => $('sobre').close());
+  for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  $('reportar').addEventListener('click', (e) => {
+    const p = new URLSearchParams({ title: 'Erro no site', body: `O que aconteceu:\n\n\nTela: ${location.href}` });
+    e.currentTarget.href = `https://github.com/gil-pereiras/db-shapes/issues/new?${p}`;
+  });
   $('copiar-refs').addEventListener('click', () => copiar($('pacote-refs').value, 'Referências copiadas'));
   mapa.on('moveend', agendarMapa);
   // A barra de seleção e a tela do celular mudam o tamanho do mapa sem redimensionar a janela.
-  new ResizeObserver(() => mapa.invalidateSize({ animate: false })).observe($('mapa'));
+  // Se a pessoa ainda não mexeu no mapa, ele se ajusta de novo para o recorte caber inteiro.
+  for (const ev of ['pointerdown', 'wheel', 'keydown']) $('mapa').addEventListener(ev, () => { estado.enquadrado = false; }, { capture: true, passive: true });
+  new ResizeObserver(() => {
+    mapa.invalidateSize({ animate: false });
+    if (estado.enquadrado) enquadrar();
+  }).observe($('mapa'));
 }
 
 async function iniciar() {
@@ -521,6 +551,7 @@ async function iniciar() {
   $('municipio').value = estado.municipio?.nome ?? '';
   for (const id of (p.get('marcadas') ?? '').split('.')) if (porId.has(id)) estado.marcadas.add(id);
   estado.ativa = estado.padrao ? 'biomas' : p.get('camada');
+  if (!estado.padrao) estado.abertos.add(porId.get(estado.ativa).tema);
   enquadrar();
   ligarEventos();
   desenharLista();

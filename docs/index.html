@@ -7,7 +7,7 @@
 <meta name="description" content="Shapefiles oficiais para mapas ambientais, com recorte por estado e município e referência pronta em ABNT.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 9l9-5 15 6-3 15-13 3z' fill='%23cfe3d3' stroke='%231d5c38' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="css/estilo.css?v=1adb93718f">
+<link rel="stylesheet" href="css/estilo.css?v=faad941294">
 </head>
 <body>
 <header class="topo">
@@ -27,9 +27,9 @@
 </header>
 <main>
   <section class="catalogo" aria-label="Catálogo de camadas">
-    <div class="kits"><h2>Marcar um conjunto pronto</h2><div id="kits"></div></div>
+    <details class="tema kits"><summary><h2>Marcar um conjunto pronto</h2></summary><div id="kits"></div></details>
     <p id="contagem" class="contagem" role="status"></p>
-    <p class="dica">Toque no nome da camada para ver o mapa e baixar.</p>
+    <p class="dica">Abra um tema e toque no nome da camada para ver o mapa e baixar.</p>
     <div id="lista"></div>
   </section>
   <section class="painel" id="painel" aria-label="Mapa e detalhes">
@@ -51,10 +51,20 @@
   <textarea id="pacote-refs" readonly rows="8" aria-label="Referências das camadas marcadas"></textarea>
   <button type="button" id="copiar-refs">Copiar referências</button>
 </dialog>
+<dialog id="sobre" aria-labelledby="sobre-titulo">
+  <div class="pacote-topo"><h2 id="sobre-titulo"></h2><button type="button" id="fechar-sobre">Fechar</button></div>
+  <div id="sobre-corpo"></div>
+</dialog>
+<footer class="rodape">
+  <p>© 2026 db-shapes. Todos os direitos reservados. Os dados são dos órgãos de origem.</p>
+  <p>Projeto independente, sem vínculo oficial com a Universidade Federal do Tocantins (UFT).</p>
+  <p>Atualizado em <time datetime="2026-12-30">30/12/2026</time></p>
+  <p><a id="reportar" href="https://github.com/gil-pereiras/db-shapes/issues/new" target="_blank" rel="noopener">Reportar erro</a></p>
+</footer>
 <div id="recado" class="recado" role="status" hidden></div>
 <noscript>Esta página precisa de JavaScript para montar o catálogo.</noscript>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script type="importmap">{"imports":{"./js/nucleo.js":"./js/nucleo.js?v=1adb93718f"}}</script>
-<script type="module" src="js/app.js?v=1adb93718f"></script>
+<script type="importmap">{"imports":{"./js/nucleo.js":"./js/nucleo.js?v=faad941294"}}</script>
+<script type="module" src="js/app.js?v=faad941294"></script>
 </body>
 </html>
