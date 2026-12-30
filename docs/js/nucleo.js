@@ -20,12 +20,17 @@ export function buscar(camadas, { texto = '', tema = '' } = {}, fontes = {}) {
 //  'arquivo'   o órgão publica um arquivo por UF
 //  'retangulo' o serviço devolve as feições que tocam o retângulo do território
 //  'suspensa'  o serviço do órgão está fora do ar; não há o que baixar
+//  'folhas'    a camada é dividida em folhas; só interessam as que cobrem o recorte
+//  'pasta'     o órgão separa os arquivos por município
+//  'escolher'  falta escolher o lugar para saber o que baixar
 //  'portal'    o download só acontece no site do órgão
 //  'inteiro'   só existe o arquivo completo; o recorte fica para o SIG
 //  'estado'    a camada é estadual e o estado escolhido é o dela
 //  'fora'      a camada é de outro estado
 export function modoRecorte(camada, recorte) {
   if (camada.suspensa) return 'suspensa';
+  if (camada.folhas) return recorte?.uf ? 'folhas' : 'escolher';
+  if (camada.pasta) return recorte?.municipio ? 'pasta' : 'escolher';
   if (camada.portal && !camada.estado) return 'portal';
   if (!recorte?.uf) return 'brasil';
   if (camada.estado && camada.estado !== recorte.uf.sigla) return 'fora';
@@ -60,6 +65,25 @@ export function filtroCQL(ogc, { uf, municipio }) {
   // O PRODES Cerrado grava "TOCANTINS" em quase todos os polígonos e "TO" em alguns.
   if (modo === 'nome_ou_sigla') return `${campo} IN ('${uf.nome.toUpperCase()}','${uf.sigla}')`;
   return `${campo}='${uf.sigla}'`;
+}
+
+// Folhas do Topodata: 1° de latitude por 1,5° de longitude, com o nome do canto noroeste (10S495 = 10° S, 49,5° O).
+export function folhasDoRecorte({ uf, municipio }, existentes) {
+  const [x1, y1, x2, y2] = (municipio ?? uf).bbox;
+  return existentes.filter((id) => {
+    const norte = Number(id.slice(0, 2)) * (id[2] === 'N' ? 1 : -1);
+    const oeste = -(Number(id.slice(3, 5)) + (id[5] === '5' ? 0.5 : 0));
+    return oeste < x2 && oeste + 1.5 > x1 && norte > y1 && norte - 1 < y2;
+  });
+}
+
+export const urlFolha = (id, produto) =>
+  `https://data.inpe.br/bdc/data/topodata/v001/${id.slice(0, 3)}/${id.slice(3)}/${id}${produto}.tif`;
+
+// Nome da pasta do município na FBDS, ou null se ela não mapeou o município.
+export function nomePasta({ codigo, nome }, { nomes, faltam }) {
+  if (faltam.includes(codigo)) return null;
+  return nomes[codigo] ?? nome.normalize('NFD').replace(/[\u0300-\u036f']/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, '_');
 }
 
 export const FORMATOS = {

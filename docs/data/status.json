@@ -24,6 +24,10 @@
    }
   ]
  },
+ "altitude": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
  "amazonia-legal": {
   "situacao": "ok",
   "data": "2026-12-30"
@@ -80,6 +84,14 @@
   "situacao": "ok",
   "data": "2026-12-30"
  },
+ "declividade": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "declividade-classes": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
  "deter-amazonia": {
   "situacao": "ok",
   "data": "2026-12-30"
@@ -105,6 +117,18 @@
   "data": "2026-12-30"
  },
  "falhas": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "fbds-app": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "fbds-hidrografia": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "fbds-uso": {
   "situacao": "ok",
   "data": "2026-12-30"
  },
@@ -228,6 +252,10 @@
   "data": "2026-12-30"
  },
  "relevo": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "relevo-sombreado": {
   "situacao": "ok",
   "data": "2026-12-30"
  },

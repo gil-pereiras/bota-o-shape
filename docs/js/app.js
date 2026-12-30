@@ -1,4 +1,4 @@
-import { buscar, comAno, downloads, downloadsEmPartes, filtroCQL, modoRecorte, normalizar, referencia, urlContagem } from './nucleo.js';
+import { buscar, comAno, downloads, downloadsEmPartes, filtroCQL, folhasDoRecorte, modoRecorte, nomePasta, normalizar, referencia, urlContagem, urlFolha } from './nucleo.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...filhos) => {
@@ -11,7 +11,7 @@ const ler = (arq) => fetch(`data/${arq}.json`).then((r) => {
   return r.json();
 });
 
-let cat, terr, status, mapa, contorno;
+let cat, terr, status, grades, mapa, contorno;
 const porId = new Map(); // camadas já com o ano escolhido
 const imagens = new Map(); // id da camada -> { overlay, pedido, situacao }
 const estado = { texto: '', ativa: null, marcadas: new Set(), uf: null, municipio: null, ano: null };
@@ -82,6 +82,11 @@ const EXPLICA = {
     ? `É uma imagem (GeoTIFF), que o QGIS abre como camada raster. Na plataforma, escolha ${estado.uf ? nomeRecorte() : 'o estado ou município'} e o ano e clique em Download.`
     : 'O download é feito no site do órgão.'),
   suspensa: (c) => c.suspensa,
+  escolher: (c) => (c.pasta ? 'Os arquivos são separados por município. Escolha o estado e o município.' : 'Escolha um estado ou município para ver quais folhas baixar.'),
+  folhas: () => 'Cada folha é uma imagem (GeoTIFF). Se houver mais de uma, junte no QGIS em Raster > Miscelânea > Mesclar. Depois recorte em Raster > Extrair > Recortar raster pela camada de máscara.',
+  pasta: (c) => (nomePasta(estado.municipio, grades.fbds)
+    ? 'O pacote .tar abre no Windows 11 com dois cliques e no Windows 10 com o 7-Zip. O servidor da FBDS às vezes recusa o pedido: se der erro, espere um pouco e tente de novo.'
+    : `A ${cat.fontes[c.fonte].sigla} não mapeou ${nomeRecorte()}.`),
   estado: () => `Esta camada só cobre um estado (${estado.uf.nome}) e virá inteira.`,
   fora: (c) => `Esta camada só existe para ${nomeUF(c.estado)}. Não há dados dela em ${estado.uf.nome}.`,
 };
@@ -94,6 +99,9 @@ const RESUMO = {
   inteiro: () => 'Arquivo completo, sem recorte',
   portal: () => 'Download no site do órgão',
   suspensa: () => 'Fora do ar no site do órgão',
+  escolher: (c) => (c.pasta ? 'Escolha um município para baixar' : 'Escolha um estado ou município para baixar'),
+  folhas: () => `Folhas que cobrem ${nomeRecorte()}`,
+  pasta: (c) => (nomePasta(estado.municipio, grades.fbds) ? nomeRecorte() : `A ${cat.fontes[c.fonte].sigla} não mapeou ${nomeRecorte()}`),
   estado: () => estado.uf.nome,
   fora: (c) => `Só existe para ${nomeUF(c.estado)}`,
   brasil: (c) => (c.estado ? nomeUF(c.estado) : c.pesado ? 'Brasil inteiro (pesada, prefira escolher um estado)' : 'Brasil inteiro'),
@@ -119,6 +127,14 @@ const botao = (textContent, aoClicar) => {
   return b;
 };
 
+// O site da FBDS só entrega a pasta inteira por formulário. Ele chama o pacote de .zip, mas o conteúdo é .tar.
+function baixarPasta(url, arquivo, className) {
+  const campos = { action: 'download', as: arquivo, type: 'php-tar', baseHref: new URL(url).pathname, hrefs: '' };
+  return el('form', { method: 'post', action: url, target: '_blank' },
+    ...Object.entries(campos).map(([name, value]) => el('input', { type: 'hidden', name, value })),
+    el('button', { className, textContent: 'Baixar pacote (.tar)' }));
+}
+
 const contagens = new Map(); // endereço da contagem -> promessa com o total de feições
 function contar(c) {
   const url = urlContagem(c, recorte());
@@ -141,6 +157,23 @@ async function preencherLinks(c, caixa, nota, resumido) {
   const mostrar = (lista) => caixa.replaceChildren(...lista.map((d, i) =>
     link(d.url, i || d.rotulo.startsWith('Parte') ? d.rotulo : `Baixar ${d.rotulo}`, !i && c.ogc && !resumido ? 'primario' : '')));
   if (c.suspensa) return caixa.replaceChildren();
+  const modo = modoRecorte(c, recorte());
+  if (modo === 'escolher') return caixa.replaceChildren();
+  if (modo === 'folhas') {
+    const folhas = folhasDoRecorte(recorte(), grades.topodata);
+    if (folhas.length > MAX_PARTES) {
+      nota.textContent = `São ${folhas.length} folhas para ${nomeRecorte()}. Escolha um município ou baixe pelo site do INPE.`;
+      return caixa.replaceChildren(link(c.pagina, 'Abrir o site do INPE'));
+    }
+    return caixa.replaceChildren(...folhas.map((id, i) =>
+      link(urlFolha(id, c.folhas), i ? id : `Baixar ${id}`, i || resumido ? '' : 'primario')));
+  }
+  if (modo === 'pasta') {
+    const pasta = nomePasta(estado.municipio, grades.fbds);
+    if (!pasta) return caixa.replaceChildren();
+    const url = `${c.pagina}${estado.uf.sigla}/${pasta}/${c.pasta}/`;
+    return caixa.replaceChildren(baixarPasta(url, `${pasta}_${c.pasta}.tar`, resumido ? '' : 'primario'), link(url, 'Abrir a pasta'));
+  }
   if (c.portal) {
     const acessos = c.acessos ?? [{ rotulo: 'Abrir o site do órgão', url: c.pagina }];
     return caixa.replaceChildren(...acessos.map((a, i) => link(a.url, a.rotulo, i || resumido ? '' : 'primario')));
@@ -425,7 +458,7 @@ function ligarEventos() {
 }
 
 async function iniciar() {
-  [cat, terr, status] = await Promise.all([ler('catalogo'), ler('territorios'), ler('status').catch(() => ({}))]);
+  [cat, terr, grades, status] = await Promise.all([ler('catalogo'), ler('territorios'), ler('grades'), ler('status').catch(() => ({}))]);
   const p = new URLSearchParams(location.hash.slice(1));
   const anos = cat.camadas.flatMap((c) => c.ogc?.anos ?? []);
   const ano = Number(p.get('ano'));

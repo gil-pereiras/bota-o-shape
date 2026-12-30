@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { comAno, buscar, downloads, downloadsEmPartes, urlContagem, modoRecorte, referencia, urlWFS } from '../docs/js/nucleo.js';
+import { comAno, buscar, downloads, downloadsEmPartes, folhasDoRecorte, nomePasta, urlContagem, urlFolha, modoRecorte, referencia, urlWFS } from '../docs/js/nucleo.js';
 
 const TO = { sigla: 'TO', codigo: '17', nome: 'Tocantins', bbox: [-50.8, -13.5, -45.7, -5.1] };
 const palmas = { codigo: '1721000', nome: 'Palmas', bbox: [-48.5, -10.5, -47.8, -9.9] };
@@ -77,6 +77,25 @@ test('camada por ano troca a tabela, o período e o nome', () => {
   assert.equal(comAno(semUF, 2010), semUF);
 });
 
+test('folhas do Topodata que cobrem o recorte', () => {
+  const folhas = ['00N51_', '00S51_', '01N51_', '09S48_', '09S495', '10S48_', '10S495', '11S495', '10S51_'];
+  assert.deepEqual(folhasDoRecorte({ uf: TO, municipio: palmas }, folhas), ['09S48_', '09S495', '10S48_', '10S495']);
+  assert.deepEqual(folhasDoRecorte({ uf: { bbox: [-50.9, 0.2, -50.1, 0.8] } }, folhas), ['01N51_']);
+  assert.equal(urlFolha('10S495', 'ZN'), 'https://data.inpe.br/bdc/data/topodata/v001/10S/495/10S495ZN.tif');
+  assert.equal(modoRecorte({ folhas: 'ZN' }, null), 'escolher');
+  assert.equal(modoRecorte({ folhas: 'ZN' }, { uf: TO }), 'folhas');
+});
+
+test('pasta do município na FBDS', () => {
+  const f = { nomes: { 1708254: 'FORTALEZA_DO_TABOCAO' }, faltam: ['4314902'] };
+  assert.equal(nomePasta({ codigo: '1', nome: "Olhos-d'Água" }, f), 'OLHOS_DAGUA');
+  assert.equal(nomePasta({ codigo: '2', nome: 'São Félix do Tocantins' }, f), 'SAO_FELIX_DO_TOCANTINS');
+  assert.equal(nomePasta({ codigo: '1708254', nome: 'Tabocão' }, f), 'FORTALEZA_DO_TABOCAO');
+  assert.equal(nomePasta({ codigo: '4314902', nome: 'Porto Alegre' }, f), null);
+  assert.equal(modoRecorte({ pasta: 'APP' }, { uf: TO }), 'escolher');
+  assert.equal(modoRecorte({ pasta: 'APP' }, { uf: TO, municipio: palmas }), 'pasta');
+});
+
 test('arquivos por UF', () => {
   assert.deepEqual(downloads(porUF).map((d) => d.url), ['https://a/BRASIL.zip']);
   assert.deepEqual(downloads(porUF, { uf: TO }).map((d) => d.url), ['https://a/TO.zip']);
@@ -99,7 +118,7 @@ test('catálogo é consistente', () => {
     assert.ok(cat.fontes[c.fonte], `${c.id}: fonte`);
     assert.match(c.pagina, /^https?:/, `${c.id}: página`);
     assert.ok(['poligono', 'linha', 'ponto', 'imagem'].includes(c.geometria), `${c.id}: geometria`);
-    assert.ok(c.ogc || c.arquivos?.length || c.portal, `${c.id}: sem download`);
+    assert.ok(c.ogc || c.arquivos?.length || c.portal || c.folhas || c.pasta, `${c.id}: sem download`);
     for (const { url } of c.arquivos ?? []) {
       assert.ok(/^https?:/.test(url) || existsSync(new URL(`../docs/${url}`, import.meta.url)), `${c.id}: ${url} não existe`);
     }

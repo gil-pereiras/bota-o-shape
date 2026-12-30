@@ -61,6 +61,8 @@
     "geologia",
     "falhas",
     "geomorfologia",
+    "altitude",
+    "declividade",
     "pedologia",
     "clima",
     "drenagem"
@@ -75,7 +77,8 @@
     "rh-micro",
     "ottobacias",
     "drenagem",
-    "massas-dagua"
+    "massas-dagua",
+    "fbds-hidrografia"
    ]
   },
   {
@@ -183,6 +186,11 @@
    "sigla": "CIGMA/SEMARH-TO",
    "nome": "Centro de Inteligência Geográfica em Gestão do Meio Ambiente",
    "local": "Palmas"
+  },
+  "fbds": {
+   "sigla": "FBDS",
+   "nome": "Fundação Brasileira para o Desenvolvimento Sustentável",
+   "local": "Rio de Janeiro"
   }
  },
  "camadas": [
@@ -508,6 +516,30 @@
    ]
   },
   {
+   "id": "fbds-hidrografia",
+   "nome": "Rios e nascentes em detalhe (FBDS)",
+   "tema": "agua",
+   "fonte": "fbds",
+   "geometria": "linha",
+   "cor": "#1d6fa5",
+   "descricao": "Nascentes, rios, córregos e lagos de cada município, bem mais detalhados que a base do IBGE.",
+   "pagina": "https://geo.fbds.org.br/",
+   "pasta": "HIDROGRAFIA",
+   "ano": 2023,
+   "escala": "1:25.000",
+   "tags": [
+    "FBDS",
+    "alta resolução",
+    "município",
+    "CAR",
+    "nascente",
+    "córrego",
+    "hidrografia",
+    "drenagem"
+   ],
+   "observacao": "Traz arquivos separados de nascentes, rios simples, rios largos e lagos. Mapeada em imagens de satélite de 2013 em diante: confira em campo ou em imagem recente."
+  },
+  {
    "id": "massas-dagua",
    "nome": "Lagos, represas e rios largos",
    "tema": "agua",
@@ -820,6 +852,117 @@
    "observacao": "Generalizada demais para município ou imóvel."
   },
   {
+   "id": "altitude",
+   "nome": "Altitude (Topodata)",
+   "tema": "fisico",
+   "fonte": "inpe",
+   "geometria": "imagem",
+   "cor": "#8a6d3b",
+   "descricao": "Altitude em metros. É a base para mapa hipsométrico, perfil do terreno, bacias e curvas de nível.",
+   "pagina": "https://data.inpe.br/dados/topodata/",
+   "folhas": "ZN",
+   "formato": "GeoTIFF",
+   "resolucao": "30 m",
+   "ano": 2025,
+   "tags": [
+    "Topodata",
+    "SRTM",
+    "MDE",
+    "MDT",
+    "raster",
+    "relevo",
+    "topografia",
+    "altimetria",
+    "elevação",
+    "hipsometria",
+    "curva de nível",
+    "modelo digital"
+   ],
+   "observacao": "Para fazer curvas de nível no QGIS: Raster > Extrair > Contorno. O levantamento é de fevereiro de 2000 e inclui a copa das árvores. Reservatórios mais novos não aparecem."
+  },
+  {
+   "id": "declividade",
+   "nome": "Declividade em % (Topodata)",
+   "tema": "fisico",
+   "fonte": "inpe",
+   "geometria": "imagem",
+   "cor": "#b0603a",
+   "descricao": "Inclinação do terreno em porcentagem, calculada a partir da altitude.",
+   "pagina": "https://data.inpe.br/dados/topodata/",
+   "folhas": "SN",
+   "formato": "GeoTIFF",
+   "resolucao": "30 m",
+   "ano": 2025,
+   "tags": [
+    "Topodata",
+    "SRTM",
+    "MDE",
+    "MDT",
+    "raster",
+    "relevo",
+    "topografia",
+    "inclinação",
+    "encosta",
+    "slope"
+   ],
+   "observacao": "APP de encosta exige mais de 45° (100%) na linha de maior declive. Nesta resolução, use só como indicação e confirme em campo."
+  },
+  {
+   "id": "declividade-classes",
+   "nome": "Classes de declividade da Embrapa (Topodata)",
+   "tema": "fisico",
+   "fonte": "inpe",
+   "geometria": "imagem",
+   "cor": "#d08c4a",
+   "descricao": "Declividade separada nas classes da Embrapa, de plano a escarpado. O arquivo é bem mais leve.",
+   "pagina": "https://data.inpe.br/dados/topodata/",
+   "folhas": "SC",
+   "formato": "GeoTIFF",
+   "resolucao": "30 m",
+   "ano": 2025,
+   "tags": [
+    "Topodata",
+    "SRTM",
+    "MDE",
+    "MDT",
+    "raster",
+    "relevo",
+    "topografia",
+    "inclinação",
+    "relevo plano",
+    "ondulado",
+    "Embrapa"
+   ],
+   "observacao": "Boa para mapas de aptidão agrícola e risco de erosão."
+  },
+  {
+   "id": "relevo-sombreado",
+   "nome": "Relevo sombreado (Topodata)",
+   "tema": "fisico",
+   "fonte": "inpe",
+   "geometria": "imagem",
+   "cor": "#7a7a72",
+   "descricao": "Sombra do relevo, para dar volume ao fundo do mapa.",
+   "pagina": "https://data.inpe.br/dados/topodata/",
+   "folhas": "RS",
+   "formato": "GeoTIFF",
+   "resolucao": "30 m",
+   "ano": 2025,
+   "tags": [
+    "Topodata",
+    "SRTM",
+    "MDE",
+    "MDT",
+    "raster",
+    "relevo",
+    "topografia",
+    "hillshade",
+    "sombreamento",
+    "fundo"
+   ],
+   "observacao": "No QGIS, ponha embaixo das outras camadas e use transparência."
+  },
+  {
    "id": "clima",
    "nome": "Climas do Brasil",
    "tema": "fisico",
@@ -965,6 +1108,29 @@
     "litoral",
     "costeiro"
    ]
+  },
+  {
+   "id": "fbds-uso",
+   "nome": "Uso do solo em detalhe (FBDS)",
+   "tema": "biotico",
+   "fonte": "fbds",
+   "geometria": "poligono",
+   "cor": "#7a9a3a",
+   "descricao": "Mata, vegetação não florestal, área antropizada, área edificada, silvicultura e água, por município.",
+   "pagina": "https://geo.fbds.org.br/",
+   "pasta": "USO",
+   "ano": 2023,
+   "escala": "1:25.000",
+   "tags": [
+    "FBDS",
+    "alta resolução",
+    "município",
+    "CAR",
+    "uso do solo",
+    "cobertura",
+    "vegetação nativa"
+   ],
+   "observacao": "É uma foto única, sem série histórica. Para comparar anos, use o MapBiomas. Mapeada em imagens de satélite de 2013 em diante: confira em campo ou em imagem recente."
   },
   {
    "id": "ucs",
@@ -1160,6 +1326,31 @@
     "CECAV"
    ],
    "observacao": "Exige login no sistema do ICMBio."
+  },
+  {
+   "id": "fbds-app",
+   "nome": "APP de rios, lagos e nascentes (FBDS)",
+   "tema": "protegidas",
+   "fonte": "fbds",
+   "geometria": "poligono",
+   "cor": "#2f8f6b",
+   "descricao": "Faixas de preservação permanente já desenhadas, com a largura em metros, e o uso do solo dentro delas.",
+   "pagina": "https://geo.fbds.org.br/",
+   "pasta": "APP",
+   "ano": 2023,
+   "escala": "1:25.000",
+   "tags": [
+    "FBDS",
+    "alta resolução",
+    "município",
+    "CAR",
+    "APP",
+    "mata ciliar",
+    "Código Florestal",
+    "preservação permanente",
+    "nascente"
+   ],
+   "observacao": "Cobre só APP de água, não a de topo de morro nem de encosta. É estimativa: não substitui o levantamento do imóvel. Mapeada em imagens de satélite de 2013 em diante: confira em campo ou em imagem recente."
   },
   {
    "id": "prodes-cerrado",

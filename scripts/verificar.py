@@ -12,14 +12,14 @@ MUNICIPIO_TESTE = "1721000"  # Palmas
 GEOJSON = b'{"type":"FeatureCollection"'
 
 
-def inicio(url, n=400, tentativas=3):
+def inicio(url, n=400, tentativas=3, dados=None):
     """Primeiros bytes da resposta: basta para reconhecer o formato sem baixar tudo."""
     if not url.startswith("http"):  # arquivo do próprio site
         arq = DADOS.parent / url
         return (arq.read_bytes()[:n], None) if arq.exists() else (b"", "arquivo não existe em docs/")
     for t in range(tentativas):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (verificador de links)"})
+            req = urllib.request.Request(url, dados, headers={"User-Agent": "Mozilla/5.0 (verificador de links)"})
             with urllib.request.urlopen(req, timeout=40) as r:
                 return r.read(n), None
         except Exception as e:  # rede, TLS, HTTP: tudo vira "não respondeu"
@@ -76,6 +76,8 @@ def testes(c, uf):
             yield "mapa", o["base"] + "?" + urllib.parse.urlencode(dict(
                 service="WMS", version="1.1.1", request="GetMap", layers=o["camada"], styles="", srs="EPSG:3857",
                 bbox="-5700000,-1500000,-5000000,-800000", width=64, height=64, format="image/png", transparent="true")), b"\x89PNG"
+    if "folhas" in c:
+        yield "folha 10S48_", f"https://data.inpe.br/bdc/data/topodata/v001/10S/48_/10S48_{c['folhas']}.tif", (b"II*\0", b"MM\0*")
     for a in c.get("arquivos", []):
         assinatura = GEOJSON if c.get("formato") == "GeoJSON" else (b"PK", b"Rar!", b"SQLite", b"7z")
         yield a["rotulo"], a["url"].replace("{UF}", UF_TESTE), assinatura
@@ -101,8 +103,20 @@ def corte_silencioso(c):
         return {"teste": "limite", "url": url, "motivo": f"{int(m[1])} feições, mas o servidor corta em {limite}. Defina ogc.limite e ogc.ordem."}
 
 
+def pacote_fbds(c):
+    """O pacote da FBDS sai por formulário. A assinatura do .tar fica no byte 257."""
+    url = f"{c['pagina']}TO/PALMAS/{c['pasta']}/"
+    dados = urllib.parse.urlencode({"action": "download", "as": "teste.tar", "type": "php-tar",
+                                    "baseHref": urllib.parse.urlsplit(url).path, "hrefs": ""}).encode()
+    corpo, erro = inicio(url, 600, dados=dados)
+    if corpo[257:262] != b"ustar":
+        return {"teste": "pacote de Palmas", "url": url, "motivo": erro or corpo[:160].decode("utf-8", "replace")}
+
+
 def verificar(c, uf):
     falhas = []
+    if "pasta" in c and (falha := pacote_fbds(c)):
+        falhas.append(falha)
     suspensa = "suspensa" in c  # uma tentativa basta para saber se o serviço voltou
     if "ogc" in c and not suspensa and (corte := corte_silencioso(do_ano(c, "ano_atual"))):
         falhas.append(corte)
@@ -125,7 +139,7 @@ def main():
     # Uma fila por servidor, com poucos pedidos simultâneos em cada: rápido sem sobrecarregar ninguém.
     filas = {}
     for c in alvo:
-        endereco = c["ogc"]["base"] if "ogc" in c else c["arquivos"][0]["url"]
+        endereco = c["ogc"]["base"] if "ogc" in c else c["arquivos"][0]["url"] if "arquivos" in c else c["pagina"]
         filas.setdefault(urllib.parse.urlsplit(endereco).netloc, []).append(c)
 
     def fila(camadas):
