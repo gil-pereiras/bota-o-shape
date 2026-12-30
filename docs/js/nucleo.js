@@ -19,11 +19,13 @@ export function buscar(camadas, { texto = '', tema = '' } = {}, fontes = {}) {
 //  'atributo'  o serviço filtra pelo campo de UF ou de município, com precisão
 //  'arquivo'   o órgão publica um arquivo por UF
 //  'retangulo' o serviço devolve as feições que tocam o retângulo do território
+//  'suspensa'  o serviço do órgão está fora do ar; não há o que baixar
 //  'portal'    o download só acontece no site do órgão
 //  'inteiro'   só existe o arquivo completo; o recorte fica para o SIG
 //  'estado'    a camada é estadual e o estado escolhido é o dela
 //  'fora'      a camada é de outro estado
 export function modoRecorte(camada, recorte) {
+  if (camada.suspensa) return 'suspensa';
   if (camada.portal && !camada.estado) return 'portal';
   if (!recorte?.uf) return 'brasil';
   if (camada.estado && camada.estado !== recorte.uf.sigla) return 'fora';

@@ -1543,7 +1543,8 @@
     "Geo-Tocantins",
     "base contínua"
    ],
-   "observacao": "Base antiga (2004, com ajustes posteriores). Para os limites vigentes, prefira a camada do CNUC."
+   "observacao": "Base antiga (2004, com ajustes posteriores). Para os limites vigentes, prefira a camada do CNUC.",
+   "suspensa": "O Geoportal da SEPLAN está suspenso por um incidente de segurança (aviso visto em 30/12/2026). Enquanto isso, use “Unidades de conservação geridas pelo Naturatins”."
   },
   {
    "id": "massas-dagua-to",
@@ -1569,7 +1570,8 @@
     "Geo-Tocantins",
     "base contínua"
    ],
-   "observacao": "Mais detalhada que a do IBGE (1:250.000), mas de 2004. A ficha pede citação da fonte ou autorização para reproduzir."
+   "observacao": "Mais detalhada que a do IBGE (1:250.000), mas de 2004. A ficha pede citação da fonte ou autorização para reproduzir.",
+   "suspensa": "O Geoportal da SEPLAN está suspenso por um incidente de segurança (aviso visto em 30/12/2026). Enquanto isso, use “Lagos, represas e rios largos”, do IBGE."
   },
   {
    "id": "aquicultura-naturatins",

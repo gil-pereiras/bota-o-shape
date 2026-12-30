@@ -31,7 +31,7 @@ def inicio(url, n=400, tentativas=3):
 def local(motivo):
     """Falha da rede de quem testa (certificado, proxy, bloqueio), que não diz se o link funciona.
 
-    Os servidores do Governo do Tocantins (to.gov.br) derrubam conexões vindas de alguns lugares, como a nuvem.
+    Conexão derrubada pode ser bloqueio ou serviço suspenso: confira no navegador.
     """
     return any(m in motivo for m in ("CERTIFICATE_VERIFY_FAILED", "Tunnel connection failed", "Connection reset", "UNEXPECTED_EOF"))
 
@@ -88,10 +88,11 @@ def corte_silencioso(c):
 
 def verificar(c, uf):
     falhas = []
-    if "ogc" in c and (corte := corte_silencioso(c)):
+    suspensa = "suspensa" in c  # uma tentativa basta para saber se o serviço voltou
+    if "ogc" in c and not suspensa and (corte := corte_silencioso(c)):
         falhas.append(corte)
-    for nome, url, assinatura in testes(c, uf):
-        corpo, erro = inicio(url)
+    for nome, url, assinatura in list(testes(c, uf))[:1 if suspensa else None]:
+        corpo, erro = inicio(url, tentativas=1 if suspensa else 3)
         if not re.sub(rb'\s', b"", corpo).startswith(assinatura):
             falhas.append({"teste": nome, "url": url, "motivo": erro or corpo[:160].decode("utf-8", "replace")})
     situacao = "ok" if not falhas else "nao_testado" if all(local(f["motivo"]) for f in falhas) else "falha"
@@ -113,13 +114,15 @@ def main():
         filas.setdefault(urllib.parse.urlsplit(endereco).netloc, []).append(c)
 
     def fila(camadas):
-        if "ogc" in camadas[0]:
+        if "ogc" in camadas[0] and "suspensa" not in camadas[0]:
             limite_do_servidor(camadas[0]["ogc"]["base"])  # a resposta do IBGE tem 8 MB: buscar uma vez só
         with ThreadPoolExecutor(4) as ex:
             for cid, r in ex.map(lambda c: verificar(c, uf), camadas):
                 status[cid] = r
                 linhas = [f"{r['situacao']:12} {cid}"]
                 linhas += [f"       {f['teste']} | {f['motivo']}\n        {f['url']}".replace("\r", "") for f in r.get("falhas", [])]
+                if r["situacao"] == "ok" and next(c for c in camadas if c["id"] == cid).get("suspensa"):
+                    linhas.append("       voltou a funcionar: tire \"suspensa\" do catálogo")
                 print("\n".join(linhas), flush=True)
 
     with ThreadPoolExecutor(len(filas) or 1) as ex:

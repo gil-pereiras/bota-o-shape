@@ -50,6 +50,7 @@ Inclua um item em `camadas`, no `catalogo.json`. Se o órgão tem GeoServer, use
 - `arquivos` serve para links diretos. `{UF}` no endereço é trocado pela sigla do estado.
 - `estado: "TO"` marca camadas que só cobrem um estado: o arquivo vem inteiro, sem filtro, e o site avisa quando outro estado está escolhido.
 - `ogc.campos` limita as colunas do arquivo. É usado para deixar de fora nome e endereço de pessoas.
+- `suspensa: "motivo"` tira os botões de download e a prévia de uma camada cujo serviço saiu do ar.
 - `portal: true` é para dados que só saem pelo site do órgão. Com `acessos`, a camada mostra vários links (plataforma, pasta, cores para o QGIS).
 - `geometria: "imagem"` é para raster (GeoTIFF), como o MapBiomas. Use `resolucao` no lugar de `escala`.
 - `pesado: true` evita pedir a prévia do Brasil inteiro.
@@ -73,7 +74,7 @@ python3 scripts/verificar.py biomas
 - CAR, cavernas (CANIE) e imóveis do Incra exigem captcha, login ou formulário. O catálogo leva até a página certa.
 - O servidor da Funai envia o certificado incompleto. Navegadores costumam contornar isso, mas o `verificar.py` não consegue testar essas camadas.
 
-- Os servidores do Governo do Tocantins derrubam a conexão quando o teste roda na nuvem. Rode `python3 scripts/verificar.py ucs-to-100mil massas-dagua-to` em um computador no Brasil para confirmar essas duas camadas.
+- O Geoportal da SEPLAN-TO está suspenso por um incidente de segurança (aviso visto em 30/12/2026). As camadas `ucs-to-100mil` e `massas-dagua-to` ficam sem download até ele voltar. O `verificar.py` avisa quando isso acontecer; confira também em um computador no Brasil.
 
 ## Licenças
 

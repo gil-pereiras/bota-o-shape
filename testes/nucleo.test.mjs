@@ -61,6 +61,12 @@ test('camada estadual vem inteira no próprio estado e avisa nos outros', () => 
   assert.equal(param(urlWFS(c), 'propertyName'), 'geometry,ato');
 });
 
+test('camada suspensa não oferece recorte, com ou sem estado', () => {
+  const c = { ...semUF, estado: 'TO', suspensa: 'fora do ar' };
+  assert.equal(modoRecorte(c, null), 'suspensa');
+  assert.equal(modoRecorte(c, { uf: TO, municipio: palmas }), 'suspensa');
+});
+
 test('arquivos por UF', () => {
   assert.deepEqual(downloads(porUF).map((d) => d.url), ['https://a/BRASIL.zip']);
   assert.deepEqual(downloads(porUF, { uf: TO }).map((d) => d.url), ['https://a/TO.zip']);

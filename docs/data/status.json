@@ -144,16 +144,6 @@
     "teste": "download",
     "url": "https://geoportal.to.gov.br/geoserver/base_digital_continua/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=base_digital_continua%3Amassa_agua_bdc&outputFormat=SHAPE-ZIP&maxFeatures=1",
     "motivo": "URLError: <urlopen error [Errno 104] Connection reset by peer>"
-   },
-   {
-    "teste": "recorte por retângulo",
-    "url": "https://geoportal.to.gov.br/geoserver/base_digital_continua/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=base_digital_continua%3Amassa_agua_bdc&outputFormat=SHAPE-ZIP&maxFeatures=1&bbox=-50.743%2C-13.469%2C-45.699%2C-5.168",
-    "motivo": "URLError: <urlopen error [Errno 104] Connection reset by peer>"
-   },
-   {
-    "teste": "mapa",
-    "url": "https://geoportal.to.gov.br/geoserver/base_digital_continua/ows?service=WMS&version=1.1.1&request=GetMap&layers=base_digital_continua%3Amassa_agua_bdc&styles=&srs=EPSG%3A3857&bbox=-5700000%2C-1500000%2C-5000000%2C-800000&width=64&height=64&format=image%2Fpng&transparent=true",
-    "motivo": "URLError: <urlopen error [Errno 104] Connection reset by peer>"
    }
   ]
  },
@@ -306,16 +296,6 @@
    {
     "teste": "download",
     "url": "https://geoportal.to.gov.br/geoserver/base_digital_continua/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=base_digital_continua%3Aunidades_conservacao_bdc&outputFormat=SHAPE-ZIP&maxFeatures=1",
-    "motivo": "URLError: <urlopen error [Errno 104] Connection reset by peer>"
-   },
-   {
-    "teste": "recorte por retângulo",
-    "url": "https://geoportal.to.gov.br/geoserver/base_digital_continua/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=base_digital_continua%3Aunidades_conservacao_bdc&outputFormat=SHAPE-ZIP&maxFeatures=1&bbox=-50.743%2C-13.469%2C-45.699%2C-5.168",
-    "motivo": "URLError: <urlopen error [Errno 104] Connection reset by peer>"
-   },
-   {
-    "teste": "mapa",
-    "url": "https://geoportal.to.gov.br/geoserver/base_digital_continua/ows?service=WMS&version=1.1.1&request=GetMap&layers=base_digital_continua%3Aunidades_conservacao_bdc&styles=&srs=EPSG%3A3857&bbox=-5700000%2C-1500000%2C-5000000%2C-800000&width=64&height=64&format=image%2Fpng&transparent=true",
     "motivo": "URLError: <urlopen error [Errno 104] Connection reset by peer>"
    }
   ]

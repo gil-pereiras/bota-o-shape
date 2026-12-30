@@ -81,6 +81,7 @@ const EXPLICA = {
   portal: (c) => (c.geometria === 'imagem'
     ? `É uma imagem (GeoTIFF), que o QGIS abre como camada raster. Na plataforma, escolha ${estado.uf ? nomeRecorte() : 'o estado ou município'} e o ano e clique em Download.`
     : 'O download é feito no site do órgão.'),
+  suspensa: (c) => c.suspensa,
   estado: () => `Esta camada só cobre um estado (${estado.uf.nome}) e virá inteira.`,
   fora: (c) => `Esta camada só existe para ${nomeUF(c.estado)}. Não há dados dela em ${estado.uf.nome}.`,
 };
@@ -92,6 +93,7 @@ const RESUMO = {
   arquivo: () => estado.uf.nome,
   inteiro: () => 'Arquivo completo, sem recorte',
   portal: () => 'Download no site do órgão',
+  suspensa: () => 'Fora do ar no site do órgão',
   estado: () => estado.uf.nome,
   fora: (c) => `Só existe para ${nomeUF(c.estado)}`,
   brasil: (c) => (c.estado ? nomeUF(c.estado) : c.pesado ? 'Brasil inteiro (pesada, prefira escolher um estado)' : 'Brasil inteiro'),
@@ -99,6 +101,7 @@ const RESUMO = {
 
 const dataBR = (iso) => iso.split('-').reverse().join('/');
 function situacao(c) {
+  if (c.suspensa) return el('span', { className: 'situacao-falha', textContent: 'Fora do ar' });
   const s = status[c.id];
   if (!s) return null;
   const texto = {
@@ -137,6 +140,7 @@ const num = (n) => n.toLocaleString('pt-BR');
 async function preencherLinks(c, caixa, nota, resumido) {
   const mostrar = (lista) => caixa.replaceChildren(...lista.map((d, i) =>
     link(d.url, i || d.rotulo.startsWith('Parte') ? d.rotulo : `Baixar ${d.rotulo}`, !i && c.ogc && !resumido ? 'primario' : '')));
+  if (c.suspensa) return caixa.replaceChildren();
   if (c.portal) {
     const acessos = c.acessos ?? [{ rotulo: 'Abrir o site do órgão', url: c.pagina }];
     return caixa.replaceChildren(...acessos.map((a, i) => link(a.url, a.rotulo, i || resumido ? '' : 'primario')));
@@ -191,7 +195,7 @@ function desenharDetalhe() {
       c.observacao ? el('p', { className: 'obs', textContent: c.observacao }) : null,
       el('div', { className: 'acoes' },
         botao('Copiar referência ABNT', () => copiar(referencia(c, f), 'Referência copiada')),
-        c.ogc ? botao('Copiar endereço WFS para o QGIS', () => copiar(`${c.ogc.base}?service=WFS&request=GetCapabilities`, `Endereço copiado. No QGIS, procure a camada ${c.ogc.camada}`)) : null)),
+        c.ogc && !c.suspensa ? botao('Copiar endereço WFS para o QGIS', () => copiar(`${c.ogc.base}?service=WFS&request=GetCapabilities`, `Endereço copiado. No QGIS, procure a camada ${c.ogc.camada}`)) : null)),
     el('dl', { className: 'ficha' }, ...linhas.flatMap(([t, v]) => [el('dt', { textContent: t }), el('dd', {}, v instanceof Node ? v : String(v))])));
 }
 
@@ -231,7 +235,8 @@ function avisoMapa() {
   const c = porId.get(estado.ativa);
   const regs = [...imagens.values()];
   let t = '';
-  if (c && !c.ogc) t = 'Esta camada não tem prévia no mapa';
+  if (c?.suspensa) t = 'O serviço desta camada está fora do ar';
+  else if (c && !c.ogc) t = 'Esta camada não tem prévia no mapa';
   else if (c && longe(c)) t = 'Escolha um estado ou aproxime o mapa para ver esta camada';
   else if (regs.some((r) => r.situacao === 'carregando')) t = 'Carregando o mapa…';
   else if (imagens.get(c?.id)?.situacao === 'falha') t = 'O servidor não respondeu à prévia. O download pode funcionar mesmo assim.';
@@ -266,7 +271,7 @@ function pedirImagem(reg, c, url, limites, tentativa = 1) {
 function desenharMapa() {
   const limites = mapa.getBounds();
   const tam = mapa.getSize();
-  const visiveis = new Set([...estado.marcadas, estado.ativa].filter((id) => porId.get(id)?.ogc && !longe(porId.get(id))));
+  const visiveis = new Set([...estado.marcadas, estado.ativa].filter((id) => porId.get(id)?.ogc && !porId.get(id).suspensa && !longe(porId.get(id))));
   for (const [id, reg] of imagens) if (!visiveis.has(id)) { reg.overlay?.remove(); imagens.delete(id); }
   if (tam.x && tam.y) {
     for (const id of visiveis) {
