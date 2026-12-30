@@ -51,11 +51,15 @@ function itemLista(c) {
     // Marcar também abre a camada, para o botão de baixar ser sempre o da última escolhida.
     if (caixa.checked) { estado.ativa = c.id; estado.padrao = false; }
     marcar([c.id], caixa.checked);
+    if (caixa.checked) li.scrollIntoView({ block: 'nearest' });
   });
   const abrir = el('button', { type: 'button', className: 'abrir' },
     simbolo(c), el('span', { textContent: c.nome }), el('small', { textContent: cat.fontes[c.fonte].sigla }));
   abrir.addEventListener('click', () => ativar(c.id, true));
-  const li = el('li', { className: 'camada' }, el('label', { className: 'marcar' }, caixa), abrir);
+  // Só aparece no celular, na camada escolhida: lá o mapa e os downloads ficam em outra tela.
+  const ver = botao('Ver mapa e baixar', () => ativar(c.id, true));
+  ver.className = 'primario ver';
+  const li = el('li', { className: 'camada' }, el('label', { className: 'marcar' }, caixa), abrir, ver);
   li.dataset.id = c.id;
   return li;
 }

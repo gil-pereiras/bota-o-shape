@@ -66,7 +66,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(21rem,27rem) 
 .detalhe .obs{color:var(--tinta-2)}
 .situacao-falha{color:var(--erro);font-weight:500}
 .situacao-nao_testado{color:var(--alerta)}
-.voltar{display:none}
+.voltar,.ver,.dica{display:none}
 
 .selecao{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;padding:.6rem 1.25rem;border-top:2px solid var(--tinta);background:var(--papel)}
 dialog{width:min(46rem,calc(100% - 2rem));max-height:calc(100% - 3rem);padding:1.25rem 1.5rem 1.5rem;border:1px solid var(--tinta);border-radius:6px;color:inherit}
@@ -92,11 +92,20 @@ textarea{width:100%;padding:.6rem;border:1px solid var(--linha);border-radius:4p
   .painel{display:none;overflow:visible}
   .ver-painel .painel{display:flex}
   .ver-painel .catalogo{display:none}
-  .moldura{flex:none;height:46vh;min-height:16rem}
+  .moldura{flex:none;height:36vh;min-height:13rem}
+  /* Na tela da camada, só o que serve a ela: o botão de baixar precisa caber sem rolar. */
+  .ver-painel :is(.marca,.campo-busca,.selecao){display:none}
+  .camada{scroll-margin:1rem 0 9rem}
   .catalogo{padding-bottom:1rem}
+  .dica{display:block;padding:.2rem 1.25rem 0;font-weight:500}
+  .abrir{grid-template-columns:30px 1fr auto 8px}
+  .abrir::after{content:"";width:8px;height:8px;border:solid var(--tinta-2);border-width:2px 2px 0 0;transform:rotate(45deg)}
+  .ativa .ver{display:block;grid-column:2;justify-self:start;min-height:44px;margin:.15rem 0 .7rem}
   .voltar{display:block;margin:.75rem 1.25rem;align-self:start}
   .detalhe{padding:1rem 1.25rem 2rem}
-  .selecao{position:sticky;bottom:0;z-index:5}
+  .selecao{position:sticky;bottom:0;z-index:5;gap:.4rem .5rem}
+  .selecao strong{flex-basis:100%}
+  .selecao button{padding:.4rem .6rem;font-size:.925rem}
   #pacote-lista li{grid-template-columns:1fr}
   #pacote-lista .links{justify-content:start;max-width:none}
 }
