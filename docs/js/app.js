@@ -511,8 +511,8 @@ function ligarEventos() {
   $('fechar-sobre').addEventListener('click', () => $('sobre').close());
   for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
   $('reportar').addEventListener('click', (e) => {
-    const p = new URLSearchParams({ title: 'Erro no site', body: `O que aconteceu:\n\n\nTela: ${location.href}` });
-    e.currentTarget.href = `https://github.com/gil-pereiras/db-shapes/issues/new?${p}`;
+    const corpo = `O que aconteceu:\r\n\r\n\r\nTela: ${location.href}`;
+    e.currentTarget.href = `${e.currentTarget.href.split('&body=')[0]}&body=${encodeURIComponent(corpo)}`;
   });
   $('copiar-refs').addEventListener('click', () => copiar($('pacote-refs').value, 'Referências copiadas'));
   mapa.on('moveend', agendarMapa);
