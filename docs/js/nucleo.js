@@ -32,7 +32,7 @@ export function modoRecorte(camada, recorte) {
   if (camada.folhas) return recorte?.uf ? 'folhas' : 'escolher';
   if (camada.pasta) return recorte?.municipio ? 'pasta' : 'escolher';
   if (camada.portal && !camada.estado) return 'portal';
-  if (!recorte?.uf) return 'brasil';
+  if (!recorte?.uf) return camada.ogc?.exigeUF ? 'escolher' : 'brasil';
   if (camada.estado && camada.estado !== recorte.uf.sigla) return 'fora';
   if (camada.portal) return 'portal';
   if (camada.estado && !recorte.municipio) return 'estado';

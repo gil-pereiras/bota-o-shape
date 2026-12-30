@@ -82,7 +82,7 @@ const EXPLICA = {
     ? `É uma imagem (GeoTIFF), que o QGIS abre como camada raster. Na plataforma, escolha ${estado.uf ? nomeRecorte() : 'o estado ou município'} e o ano e clique em Download.`
     : 'O download é feito no site do órgão.'),
   suspensa: (c) => c.suspensa,
-  escolher: (c) => (c.pasta ? 'Os arquivos são separados por município. Escolha o estado e o município.' : 'Escolha um estado ou município para ver quais folhas baixar.'),
+  escolher: (c) => (c.pasta ? 'Os arquivos são separados por município. Escolha o estado e o município.' : c.folhas ? 'Escolha um estado ou município para ver quais folhas baixar.' : 'O arquivo do Brasil inteiro passa do limite do servidor. Escolha um estado ou município.'),
   folhas: () => 'Cada folha é uma imagem (GeoTIFF). Se houver mais de uma, junte no QGIS em Raster > Miscelânea > Mesclar. Depois recorte em Raster > Extrair > Recortar raster pela camada de máscara.',
   pasta: (c) => (nomePasta(estado.municipio, grades.fbds)
     ? 'O pacote .tar abre no Windows 11 com dois cliques e no Windows 10 com o 7-Zip. O servidor da FBDS às vezes recusa o pedido: se der erro, espere um pouco e tente de novo.'

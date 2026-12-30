@@ -94,7 +94,7 @@ def corte_silencioso(c):
     """O servidor entrega no máximo N feições por arquivo e não avisa. Confere se o catálogo sabe disso."""
     o = c["ogc"]
     limite = limite_do_servidor(o["base"])
-    if not limite or o.get("limite", limite + 1) <= limite:
+    if not limite or o.get("exigeUF") or o.get("limite", limite + 1) <= limite:
         return None
     url = o["base"] + "?" + urllib.parse.urlencode(dict(
         service="WFS", version="1.1.0", request="GetFeature", typeName=o["camada"], resultType="hits"))

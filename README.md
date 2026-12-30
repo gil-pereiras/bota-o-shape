@@ -48,6 +48,7 @@ Inclua um item em `camadas`, no `catalogo.json`. Se o órgão tem GeoServer, use
 - `ogc.uf` informa o campo de estado e como ele é preenchido: `igual` (TO), `contem` (TO,MA), `codigo` (17) ou `nome_ou_sigla`. Sem ele, o recorte usa o retângulo do estado.
 - `ogc.limite` e `ogc.ordem` (campo identificador) dividem o download em partes quando o servidor corta o arquivo. O INPE, por exemplo, entrega no máximo 50.000 polígonos e não avisa. O `verificar.py` acusa quando falta essa configuração.
 - `ogc.anos` (`de`, `ate`) é para serviços com uma tabela por ano, como os focos de calor. `{ANO}` no nome da camada é trocado pelo ano ou por `ano_atual`. Quando um ano fecha, aumente `ate`: o `verificar.py` lembra disso.
+- `ogc.exigeUF: true` só libera o download com um estado escolhido, para bases que passam do limite do servidor no Brasil inteiro.
 - `folhas` (`ZN`, `SN`...) é o produto do Topodata: o site mostra só as folhas que cobrem o recorte.
 - `pasta` é o tema da FBDS, que separa os arquivos por município.
 - `arquivos` serve para links diretos. `{UF}` no endereço é trocado pela sigla do estado.
@@ -77,7 +78,7 @@ python3 scripts/verificar.py biomas
 - O servidor de focos de calor do INPE erra cerca de metade dos pedidos de shapefile, ao acaso (teste de 30/12/2026). Por isso essas camadas oferecem o GeoJSON primeiro, com `ogc.formatos`.
 - `docs/data/grades.json` guarda as folhas do Topodata e os municípios sem dados na FBDS. Para atualizar: `python3 scripts/gerar_grades.py`.
 - A FBDS entrega a pasta do município em `.tar` e derruba pedidos em sequência. O `verificar.py` testa só Palmas.
-- CAR, cavernas (CANIE) e imóveis do Incra exigem captcha, login ou formulário. O catálogo leva até a página certa.
+- CAR e cavernas (CANIE) só saem pelo site do órgão. O catálogo leva até a página certa.
 - O servidor da Funai envia o certificado incompleto. Navegadores costumam contornar isso, mas o `verificar.py` não consegue testar essas camadas.
 
 - O Geoportal da SEPLAN-TO está suspenso por um incidente de segurança (aviso visto em 30/12/2026). As camadas `ucs-to-100mil` e `massas-dagua-to` ficam sem download até ele voltar. O `verificar.py` avisa quando isso acontecer; confira também em um computador no Brasil.

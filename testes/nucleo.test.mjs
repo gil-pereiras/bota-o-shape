@@ -84,6 +84,9 @@ test('folhas do Topodata que cobrem o recorte', () => {
   assert.equal(urlFolha('10S495', 'ZN'), 'https://data.inpe.br/bdc/data/topodata/v001/10S/495/10S495ZN.tif');
   assert.equal(modoRecorte({ folhas: 'ZN' }, null), 'escolher');
   assert.equal(modoRecorte({ folhas: 'ZN' }, { uf: TO }), 'folhas');
+  const incra = { ogc: { exigeUF: true, uf: { campo: 'uf_id', modo: 'codigo' } } };
+  assert.equal(modoRecorte(incra, null), 'escolher');
+  assert.equal(modoRecorte(incra, { uf: TO }), 'atributo');
 });
 
 test('pasta do município na FBDS', () => {

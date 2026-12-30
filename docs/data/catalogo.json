@@ -1759,7 +1759,7 @@
    "geometria": "poligono",
    "cor": "#4f7f2f",
    "descricao": "Perímetros, reserva legal, APP e vegetação nativa declarados no CAR.",
-   "pagina": "https://consulta.car.gov.br",
+   "pagina": "https://consulta.car.gov.br/",
    "portal": true,
    "tags": [
     "CAR",
@@ -1768,25 +1768,50 @@
     "APP",
     "imóvel rural"
    ],
-   "observacao": "O download pede código de verificação (captcha). Os dados são autodeclarados. No Tocantins, o perímetro dos imóveis está na camada da CIGMA."
+   "observacao": "Os dados são autodeclarados. A plataforma nova, de 2026, permite filtrar por município e por tema. No Tocantins, o perímetro dos imóveis também está na camada da CIGMA.",
+   "acessos": [
+    {
+     "rotulo": "Baixar por estado ou município",
+     "url": "https://consulta.car.gov.br/geoservices"
+    },
+    {
+     "rotulo": "Ver no mapa",
+     "url": "https://consulta.car.gov.br/"
+    }
+   ]
   },
   {
    "id": "imoveis-certificados",
-   "nome": "Imóveis rurais certificados e assentamentos",
+   "nome": "Imóveis rurais certificados (SIGEF)",
    "tema": "fundiario",
    "fonte": "incra",
    "geometria": "poligono",
    "cor": "#7d6a3a",
-   "descricao": "Parcelas do SIGEF e do SNCI, assentamentos e territórios quilombolas por estado.",
-   "pagina": "https://www.gov.br/pt-br/servicos/obter-coordenadas-e-baixar-os-arquivos-dos-imoveis-ruras-certificados",
-   "portal": true,
+   "descricao": "Parcelas georreferenciadas e certificadas pelo Incra, com área, situação, matrícula e data de aprovação.",
+   "pagina": "https://geoportal.incra.gov.br/",
+   "ogc": {
+    "base": "https://geoportal.incra.gov.br/geoserver/wfs",
+    "camada": "geonode:sigef_geo",
+    "exigeUF": true,
+    "uf": {
+     "campo": "uf_id",
+     "modo": "codigo"
+    },
+    "municipio": {
+     "campo": "municipio_id"
+    }
+   },
+   "ano": 2026,
+   "pesado": true,
    "tags": [
     "SIGEF",
-    "SNCI",
-    "assentamento",
-    "acervo fundiário"
+    "Incra",
+    "georreferenciamento",
+    "parcela",
+    "imóvel rural",
+    "fazenda"
    ],
-   "observacao": "No portal do Incra, escolha a camada e o estado em “Download Shapefiles”. No Tocantins, há arquivos prontos nas camadas da CIGMA."
+   "observacao": "Certificação não comprova propriedade: isso é a matrícula no cartório. Não inclui as certificações antigas (SNCI)."
   },
   {
    "id": "ucs-naturatins",
@@ -2357,7 +2382,7 @@
     "SNCI",
     "georreferenciamento"
    ],
-   "observacao": "Cópia do Incra mantida pela CIGMA, com certificações até outubro de 2025."
+   "observacao": "Cópia do Incra mantida pela CIGMA, com certificações até outubro de 2025. Para o SIGEF, prefira a camada nacional do Incra, mais atual. Esta serve pelo SNCI, que o Incra não publica mais em arquivo aberto."
   },
   {
    "id": "assentamentos-to",
