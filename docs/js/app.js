@@ -1,4 +1,4 @@
-import { buscar, comAno, downloads, downloadsEmPartes, filtroCQL, folhasDoRecorte, modoRecorte, nomePasta, normalizar, referencia, urlContagem, urlFolha } from './nucleo.js';
+import { buscar, comAno, downloads, downloadsEmPartes, filtroCQL, folhasDoRecorte, modoRecorte, nomePasta, normalizar, referencia, urlCarta, urlContagem, urlFolha } from './nucleo.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...filhos) => {
@@ -11,7 +11,7 @@ const ler = (arq) => fetch(`data/${arq}.json`).then((r) => {
   return r.json();
 });
 
-let cat, terr, status, grades, mapa, contorno;
+let cat, terr, status, grades, sgb, mapa, contorno;
 const porId = new Map(); // camadas já com o ano escolhido
 const imagens = new Map(); // id da camada -> { overlay, pedido, situacao }
 const estado = { texto: '', ativa: null, marcadas: new Set(), uf: null, municipio: null, ano: null };
@@ -82,7 +82,9 @@ const EXPLICA = {
     ? `É uma imagem (GeoTIFF), que o QGIS abre como camada raster. Na plataforma, escolha ${estado.uf ? nomeRecorte() : 'o estado ou município'} e o ano e clique em Download.`
     : 'O download é feito no site do órgão.'),
   suspensa: (c) => c.suspensa,
-  escolher: (c) => (c.pasta ? 'Os arquivos são separados por município. Escolha o estado e o município.' : c.folhas ? 'Escolha um estado ou município para ver quais folhas baixar.' : 'O arquivo do Brasil inteiro passa do limite do servidor. Escolha um estado ou município.'),
+  carta: () => 'Na página da carta, baixe o .zip dos dados vetoriais, que em geral começa com “sig”. Ele traz os shapefiles e pode passar de 1 GB. O PDF é o mapa pronto.',
+  vazio: (c) => `O ${cat.fontes[c.fonte].sigla} não tem nada mapeado em ${nomeRecorte()} nesta camada. Isso não quer dizer que não haja risco no lugar.`,
+  escolher: (c) => (c.cartas ? 'Há uma carta por município. Escolha o estado e o município.' : c.pasta ? 'Os arquivos são separados por município. Escolha o estado e o município.' : c.folhas ? 'Escolha um estado ou município para ver quais folhas baixar.' : 'O arquivo do Brasil inteiro passa do limite do servidor. Escolha um estado ou município.'),
   folhas: () => 'Cada folha é uma imagem (GeoTIFF). Se houver mais de uma, junte no QGIS em Raster > Miscelânea > Mesclar. Depois recorte em Raster > Extrair > Recortar raster pela camada de máscara.',
   pasta: (c) => (nomePasta(estado.municipio, grades.fbds)
     ? 'O pacote .tar abre no Windows 11 com dois cliques e no Windows 10 com o 7-Zip. O servidor da FBDS às vezes recusa o pedido: se der erro, espere um pouco e tente de novo.'
@@ -99,7 +101,9 @@ const RESUMO = {
   inteiro: () => 'Arquivo completo, sem recorte',
   portal: () => 'Download no site do órgão',
   suspensa: () => 'Fora do ar no site do órgão',
-  escolher: (c) => (c.pasta ? 'Escolha um município para baixar' : 'Escolha um estado ou município para baixar'),
+  carta: () => nomeRecorte(),
+  vazio: (c) => `O ${cat.fontes[c.fonte].sigla} não tem nada mapeado em ${nomeRecorte()}`,
+  escolher: (c) => (c.pasta || c.cartas ? 'Escolha um município para baixar' : 'Escolha um estado ou município para baixar'),
   folhas: () => `Folhas que cobrem ${nomeRecorte()}`,
   pasta: (c) => (nomePasta(estado.municipio, grades.fbds) ? nomeRecorte() : `A ${cat.fontes[c.fonte].sigla} não mapeou ${nomeRecorte()}`),
   estado: () => estado.uf.nome,
@@ -158,7 +162,8 @@ async function preencherLinks(c, caixa, nota, resumido) {
     link(d.url, i || d.rotulo.startsWith('Parte') ? d.rotulo : `Baixar ${d.rotulo}`, !i && c.ogc && !resumido ? 'primario' : '')));
   if (c.suspensa) return caixa.replaceChildren();
   const modo = modoRecorte(c, recorte());
-  if (modo === 'escolher') return caixa.replaceChildren();
+  if (modo === 'escolher' || modo === 'vazio') return caixa.replaceChildren();
+  if (modo === 'carta') return caixa.replaceChildren(link(urlCarta(c, estado.municipio), `Abrir a carta de ${estado.municipio.nome}`, resumido ? '' : 'primario'));
   if (modo === 'folhas') {
     const folhas = folhasDoRecorte(recorte(), grades.topodata);
     if (folhas.length > MAX_PARTES) {
@@ -263,14 +268,22 @@ function sld(c) {
   return `<StyledLayerDescriptor version="1.0.0" xmlns="http://www.opengis.net/sld"><NamedLayer><Name>${c.ogc.camada}</Name><UserStyle><FeatureTypeStyle><Rule>${regra}</Rule></FeatureTypeStyle></UserStyle></NamedLayer></StyledLayerDescriptor>`;
 }
 
+// Camadas sem WFS podem ter só a prévia (`wms`), nas cores do órgão.
+const servico = (c) => c?.ogc ?? c?.wms;
+
 function urlMapa(c, limites, tam) {
   const a = L.CRS.EPSG3857.project(limites.getSouthWest());
   const b = L.CRS.EPSG3857.project(limites.getNorthEast());
   const p = new URLSearchParams({
     service: 'WMS', version: '1.1.1', request: 'GetMap', srs: 'EPSG:3857', format: 'image/png', transparent: 'true',
-    layers: c.ogc.camada, bbox: [a.x, a.y, b.x, b.y].join(','), width: tam.x, height: tam.y, SLD_BODY: sld(c),
+    layers: servico(c).camada, bbox: [a.x, a.y, b.x, b.y].join(','), width: tam.x, height: tam.y,
   });
-  if (modoRecorte(c, recorte()) === 'atributo') p.set('CQL_FILTER', filtroCQL(c.ogc, recorte()));
+  if (!c.ogc) {
+    p.set('styles', '');
+    return `${c.wms.base}?${p}`;
+  }
+  p.set('SLD_BODY', sld(c));
+  if (modoRecorte(c, recorte()) === 'atributo') p.set('CQL_FILTER', filtroCQL(c.ogc, recorte(), c.cobertura));
   if (c.ogc.tempo) p.set('time', c.ogc.tempo);
   return `${c.ogc.base}?${p}`;
 }
@@ -283,7 +296,7 @@ function avisoMapa() {
   const regs = [...imagens.values()];
   let t = '';
   if (c?.suspensa) t = 'O serviço desta camada está fora do ar';
-  else if (c && !c.ogc) t = 'Esta camada não tem prévia no mapa';
+  else if (c && !servico(c)) t = 'Esta camada não tem prévia no mapa';
   else if (c && longe(c)) t = 'Escolha um estado ou aproxime o mapa para ver esta camada';
   else if (regs.some((r) => r.situacao === 'carregando')) t = 'Carregando o mapa…';
   else if (imagens.get(c?.id)?.situacao === 'falha') t = 'O servidor não respondeu à prévia. O download pode funcionar mesmo assim.';
@@ -318,7 +331,7 @@ function pedirImagem(reg, c, url, limites, tentativa = 1) {
 function desenharMapa() {
   const limites = mapa.getBounds();
   const tam = mapa.getSize();
-  const visiveis = new Set([...estado.marcadas, estado.ativa].filter((id) => porId.get(id)?.ogc && !porId.get(id).suspensa && !longe(porId.get(id))));
+  const visiveis = new Set([...estado.marcadas, estado.ativa].filter((id) => servico(porId.get(id)) && !porId.get(id).suspensa && !longe(porId.get(id))));
   for (const [id, reg] of imagens) if (!visiveis.has(id)) { reg.overlay?.remove(); imagens.delete(id); }
   if (tam.x && tam.y) {
     for (const id of visiveis) {
@@ -458,7 +471,8 @@ function ligarEventos() {
 }
 
 async function iniciar() {
-  [cat, terr, grades, status] = await Promise.all([ler('catalogo'), ler('territorios'), ler('grades'), ler('status').catch(() => ({}))]);
+  [cat, terr, grades, sgb, status] = await Promise.all([ler('catalogo'), ler('territorios'), ler('grades'), ler('sgb'), ler('status').catch(() => ({}))]);
+  for (const c of cat.camadas) if (sgb[c.id]) c.cobertura = sgb[c.id];
   const p = new URLSearchParams(location.hash.slice(1));
   const anos = cat.camadas.flatMap((c) => c.ogc?.anos ?? []);
   const ano = Number(p.get('ano'));

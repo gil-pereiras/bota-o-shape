@@ -28,6 +28,7 @@ No repositório: Settings, Pages, "Deploy from a branch", escolha o branch e a p
 | `docs/js/nucleo.js` | Busca, montagem dos links e referência ABNT |
 | `docs/js/app.js` | Interface e mapa |
 | `scripts/verificar.py` | Testa todos os downloads nos servidores oficiais |
+| `scripts/gerar_sgb.py` | Refaz `sgb.json`, a lista de municípios que o Serviço Geológico já mapeou |
 | `scripts/gerar_territorios.py` | Refaz `territorios.json` a partir da malha do IBGE |
 | `scripts/gerar_ucs_naturatins.py` | Refaz o recorte das UCs do Naturatins a partir do CNUC |
 
@@ -51,6 +52,8 @@ Inclua um item em `camadas`, no `catalogo.json`. Se o órgão tem GeoServer, use
 - `ogc.exigeUF: true` só libera o download com um estado escolhido, para bases que passam do limite do servidor no Brasil inteiro.
 - `folhas` (`ZN`, `SN`...) é o produto do Topodata: o site mostra só as folhas que cobrem o recorte.
 - `pasta` é o tema da FBDS, que separa os arquivos por município.
+- `ogc.municipio` com `modo: "nome"` filtra pelo nome do município, na grafia guardada em `data/sgb.json`. Onde o órgão não mapeou nada, o site avisa em vez de entregar um arquivo vazio.
+- `cartas: true` leva à página da carta do município no RIGEO. `wms` dá a prévia no mapa quando o órgão não libera o download pelo serviço.
 - `arquivos` serve para links diretos. `{UF}` no endereço é trocado pela sigla do estado.
 - `estado: "TO"` marca camadas que só cobrem um estado: o arquivo vem inteiro, sem filtro, e o site avisa quando outro estado está escolhido.
 - `ogc.campos` limita as colunas do arquivo. É usado para deixar de fora nome e endereço de pessoas.
@@ -79,7 +82,9 @@ python3 scripts/verificar.py biomas
 - `docs/data/grades.json` guarda as folhas do Topodata e os municípios sem dados na FBDS. Para atualizar: `python3 scripts/gerar_grades.py`.
 - A FBDS entrega a pasta do município em `.tar` e derruba pedidos em sequência. O `verificar.py` testa só Palmas.
 - CAR e cavernas (CANIE) só saem pelo site do órgão. O catálogo leva até a página certa.
-- O servidor da Funai envia o certificado incompleto. Navegadores costumam contornar isso, mas o `verificar.py` não consegue testar essas camadas.
+- Os servidores da Funai e do Serviço Geológico (`opendata.sgb.gov.br`) enviam o certificado incompleto. Navegadores costumam contornar isso; os scripts, não. Para testá-los, baixe o certificado intermediário no endereço "CA Issuers" do próprio certificado, confira com `openssl verify`, junte ao arquivo de certificados do sistema e aponte `SSL_CERT_FILE` para o resultado. Nunca desligue a verificação.
+- O SGB mostra no mapa a suscetibilidade a deslizamento e inundação, mas não libera o download pelo serviço (30/12/2026). Por isso a camada leva à carta de cada município.
+- As áreas de risco geológico do SGB têm licença CC BY-NC 4.0, que não permite uso comercial.
 
 - O Geoportal da SEPLAN-TO está suspenso por um incidente de segurança (aviso visto em 30/12/2026). As camadas `ucs-to-100mil` e `massas-dagua-to` ficam sem download até ele voltar. O `verificar.py` avisa quando isso acontecer; confira também em um computador no Brasil.
 

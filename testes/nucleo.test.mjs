@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { comAno, buscar, downloads, downloadsEmPartes, folhasDoRecorte, nomePasta, urlContagem, urlFolha, modoRecorte, referencia, urlWFS } from '../docs/js/nucleo.js';
+import { comAno, buscar, downloads, downloadsEmPartes, folhasDoRecorte, nomePasta, urlContagem, urlCarta, urlFolha, modoRecorte, referencia, urlWFS } from '../docs/js/nucleo.js';
 
 const TO = { sigla: 'TO', codigo: '17', nome: 'Tocantins', bbox: [-50.8, -13.5, -45.7, -5.1] };
 const palmas = { codigo: '1721000', nome: 'Palmas', bbox: [-48.5, -10.5, -47.8, -9.9] };
@@ -99,6 +99,24 @@ test('pasta do município na FBDS', () => {
   assert.equal(modoRecorte({ pasta: 'APP' }, { uf: TO, municipio: palmas }), 'pasta');
 });
 
+test('SGB: só oferece o que foi mapeado, com o nome que o órgão usa', () => {
+  const c = {
+    cobertura: { 1721000: ['PALMAS'], 2400208: ['AÇU', "PAU D'ARCO"] },
+    ogc: { base: 'b', camada: 'x', uf: { campo: 'uf', modo: 'igual' }, municipio: { campo: 'municipio', modo: 'nome' } },
+  };
+  const assu = { uf: { sigla: 'RN', codigo: '24' }, municipio: { codigo: '2400208', nome: 'Assú' } };
+  assert.equal(modoRecorte(c, null), 'brasil');
+  assert.equal(modoRecorte(c, { uf: { ...TO, codigo: '17' }, municipio: { codigo: '1702109' } }), 'vazio');
+  assert.equal(modoRecorte(c, { uf: { sigla: 'AC', codigo: '12' } }), 'vazio');
+  assert.equal(modoRecorte(c, assu), 'atributo');
+  assert.equal(new URL(downloads(c, assu)[0].url, 'https://a').searchParams.get('CQL_FILTER'), "uf='RN' AND municipio IN ('AÇU','PAU D''ARCO')");
+  const cartas = { cartas: true, cobertura: { 1721000: '21792' } };
+  assert.equal(modoRecorte(cartas, { uf: { ...TO, codigo: '17' } }), 'escolher');
+  assert.equal(modoRecorte(cartas, { uf: { ...TO, codigo: '17' }, municipio: { codigo: '1721000' } }), 'carta');
+  assert.equal(modoRecorte(cartas, assu), 'vazio');
+  assert.equal(urlCarta(cartas, { codigo: '1721000' }), 'https://rigeo.sgb.gov.br/handle/doc/21792');
+});
+
 test('arquivos por UF', () => {
   assert.deepEqual(downloads(porUF).map((d) => d.url), ['https://a/BRASIL.zip']);
   assert.deepEqual(downloads(porUF, { uf: TO }).map((d) => d.url), ['https://a/TO.zip']);
@@ -121,7 +139,7 @@ test('catálogo é consistente', () => {
     assert.ok(cat.fontes[c.fonte], `${c.id}: fonte`);
     assert.match(c.pagina, /^https?:/, `${c.id}: página`);
     assert.ok(['poligono', 'linha', 'ponto', 'imagem'].includes(c.geometria), `${c.id}: geometria`);
-    assert.ok(c.ogc || c.arquivos?.length || c.portal || c.folhas || c.pasta, `${c.id}: sem download`);
+    assert.ok(c.ogc || c.arquivos?.length || c.portal || c.folhas || c.pasta || c.cartas, `${c.id}: sem download`);
     for (const { url } of c.arquivos ?? []) {
       assert.ok(/^https?:/.test(url) || existsSync(new URL(`../docs/${url}`, import.meta.url)), `${c.id}: ${url} não existe`);
     }

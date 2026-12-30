@@ -22,15 +22,24 @@ export function buscar(camadas, { texto = '', tema = '' } = {}, fontes = {}) {
 //  'suspensa'  o serviço do órgão está fora do ar; não há o que baixar
 //  'folhas'    a camada é dividida em folhas; só interessam as que cobrem o recorte
 //  'pasta'     o órgão separa os arquivos por município
+//  'carta'     o órgão publica uma página com os arquivos de cada município
+//  'vazio'     o órgão ainda não mapeou o lugar; o arquivo viria sem nada
 //  'escolher'  falta escolher o lugar para saber o que baixar
 //  'portal'    o download só acontece no site do órgão
 //  'inteiro'   só existe o arquivo completo; o recorte fica para o SIG
 //  'estado'    a camada é estadual e o estado escolhido é o dela
 //  'fora'      a camada é de outro estado
+// `cobertura` lista os municípios que o órgão já mapeou, pelo código do IBGE (data/sgb.json).
+const coberto = ({ cobertura }, { uf, municipio }) =>
+  (municipio ? municipio.codigo in cobertura : Object.keys(cobertura).some((c) => c.startsWith(uf.codigo)));
+
 export function modoRecorte(camada, recorte) {
   if (camada.suspensa) return 'suspensa';
   if (camada.folhas) return recorte?.uf ? 'folhas' : 'escolher';
   if (camada.pasta) return recorte?.municipio ? 'pasta' : 'escolher';
+  if (camada.cartas && !recorte?.municipio) return 'escolher';
+  if (camada.cobertura && recorte?.uf && !coberto(camada, recorte)) return 'vazio';
+  if (camada.cartas) return 'carta';
   if (camada.portal && !camada.estado) return 'portal';
   if (!recorte?.uf) return camada.ogc?.exigeUF ? 'escolher' : 'brasil';
   if (camada.estado && camada.estado !== recorte.uf.sigla) return 'fora';
@@ -57,7 +66,12 @@ export function comAno(camada, ano = null, hoje = new Date()) {
   };
 }
 
-export function filtroCQL(ogc, { uf, municipio }) {
+export function filtroCQL(ogc, { uf, municipio }, cobertura) {
+  // Serviços sem o código do IBGE: filtra pelo nome, com a grafia que o órgão usa.
+  if (municipio && ogc.municipio?.modo === 'nome') {
+    const nomes = cobertura[municipio.codigo].map((n) => `'${n.replaceAll("'", "''")}'`);
+    return `${ogc.uf.campo}='${uf.sigla}' AND ${ogc.municipio.campo} IN (${nomes})`;
+  }
   if (municipio && ogc.municipio) return `${ogc.municipio.campo}='${municipio.codigo}'`;
   const { campo, modo } = ogc.uf;
   if (modo === 'contem') return `${campo} LIKE '%${uf.sigla}%'`;
@@ -80,6 +94,8 @@ export function folhasDoRecorte({ uf, municipio }, existentes) {
 export const urlFolha = (id, produto) =>
   `https://data.inpe.br/bdc/data/topodata/v001/${id.slice(0, 3)}/${id.slice(3)}/${id}${produto}.tif`;
 
+export const urlCarta = ({ cobertura }, { codigo }) => `https://rigeo.sgb.gov.br/handle/doc/${cobertura[codigo]}`;
+
 // Nome da pasta do município na FBDS, ou null se ela não mapeou o município.
 export function nomePasta({ codigo, nome }, { nomes, faltam }) {
   if (faltam.includes(codigo)) return null;
@@ -95,7 +111,7 @@ export const FORMATOS = {
 
 function comRecorte(p, camada, recorte) {
   const modo = modoRecorte(camada, recorte);
-  if (modo === 'atributo') p.set('CQL_FILTER', filtroCQL(camada.ogc, recorte));
+  if (modo === 'atributo') p.set('CQL_FILTER', filtroCQL(camada.ogc, recorte, camada.cobertura));
   if (modo === 'retangulo') p.set('bbox', (recorte.municipio ?? recorte.uf).bbox.join(','));
   return `${camada.ogc.base}?${p}`;
 }

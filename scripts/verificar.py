@@ -70,17 +70,31 @@ def testes(c, uf):
                    "nome_ou_sigla": f"{campo} IN ('{uf['nome'].upper()}','{uf['sigla']}')"}.get(modo, f"{campo}='{uf['sigla']}'")
             yield "recorte por UF", wfs(o, CQL_FILTER=cql), principal(c["ogc"])
         if "municipio" in o:
-            yield "recorte por município", wfs(o, CQL_FILTER=f"{o['municipio']['campo']}='{MUNICIPIO_TESTE}'"), principal(c["ogc"])
+            campo, valor = o["municipio"]["campo"], MUNICIPIO_TESTE
+            if o["municipio"].get("modo") == "nome":  # qualquer município que o órgão tenha mapeado
+                valor = next(iter(mapeados()[c["id"]].values()))[0].replace("'", "''")
+            yield "recorte por município", wfs(o, CQL_FILTER=f"{campo}='{valor}'"), principal(c["ogc"])
         yield "recorte por retângulo", wfs(o, bbox=",".join(map(str, uf["bbox"]))), principal(c["ogc"])
         if o.get("wms", True):
             yield "mapa", o["base"] + "?" + urllib.parse.urlencode(dict(
                 service="WMS", version="1.1.1", request="GetMap", layers=o["camada"], styles="", srs="EPSG:3857",
                 bbox="-5700000,-1500000,-5000000,-800000", width=64, height=64, format="image/png", transparent="true")), b"\x89PNG"
+    if "wms" in c:
+        yield "mapa", c["wms"]["base"] + "?" + urllib.parse.urlencode(dict(
+            service="WMS", version="1.1.1", request="GetMap", layers=c["wms"]["camada"], styles="", srs="EPSG:3857",
+            bbox="-5390000,-1170000,-5380000,-1160000", width=64, height=64, format="image/png", transparent="true")), b"\x89PNG"
+    if "cartas" in c:
+        yield "carta de Palmas", f"https://rigeo.sgb.gov.br/handle/doc/{mapeados()[c['id']][MUNICIPIO_TESTE]}", (b"<!DOCTYPEhtml", b"<html")
     if "folhas" in c:
         yield "folha 10S48_", f"https://data.inpe.br/bdc/data/topodata/v001/10S/48_/10S48_{c['folhas']}.tif", (b"II*\0", b"MM\0*")
     for a in c.get("arquivos", []):
         assinatura = GEOJSON if c.get("formato") == "GeoJSON" else (b"PK", b"Rar!", b"SQLite", b"7z")
         yield a["rotulo"], a["url"].replace("{UF}", UF_TESTE), assinatura
+
+
+@functools.cache
+def mapeados():
+    return json.loads((DADOS / "sgb.json").read_text("utf-8"))
 
 
 @functools.cache

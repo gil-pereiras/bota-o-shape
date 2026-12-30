@@ -191,6 +191,11 @@
    "sigla": "FBDS",
    "nome": "Fundação Brasileira para o Desenvolvimento Sustentável",
    "local": "Rio de Janeiro"
+  },
+  "sgb": {
+   "sigla": "SGB",
+   "nome": "Serviço Geológico do Brasil",
+   "local": "Brasília, DF"
   }
  },
  "camadas": [
@@ -727,6 +732,37 @@
    "observacao": "Arquivos nacionais grandes, em GeoPackage (.gpkg)."
   },
   {
+   "id": "pocos-siagas",
+   "nome": "Poços e nascentes cadastrados (SIAGAS)",
+   "tema": "agua",
+   "fonte": "sgb",
+   "geometria": "ponto",
+   "cor": "#1c6e8c",
+   "descricao": "Poços tubulares, poços de monitoramento e fontes naturais, com nível da água, vazão e link para a ficha de cada um.",
+   "pagina": "https://opendata.sgb.gov.br/catalogue/#/dataset/676",
+   "ogc": {
+    "base": "https://opendata.sgb.gov.br/geoserver/ows",
+    "camada": "hidrologia:pocos_siagas",
+    "uf": {
+     "campo": "uf",
+     "modo": "igual"
+    }
+   },
+   "ano": 2026,
+   "pesado": true,
+   "tags": [
+    "poço",
+    "água subterrânea",
+    "aquífero",
+    "vazão",
+    "outorga",
+    "hidrogeologia",
+    "CPRM",
+    "SIAGAS"
+   ],
+   "observacao": "O cadastro não tem todos os poços que existem. Níveis e vazões podem vir em branco: confira a ficha, no campo “url”."
+  },
+  {
    "id": "pedologia",
    "nome": "Solos",
    "tema": "fisico",
@@ -1004,6 +1040,132 @@
     "agricultura",
     "solo"
    ]
+  },
+  {
+   "id": "cartas-suscetibilidade",
+   "nome": "Suscetibilidade a deslizamento e inundação",
+   "tema": "fisico",
+   "fonte": "sgb",
+   "geometria": "poligono",
+   "cor": "#c46a1b",
+   "descricao": "Áreas de suscetibilidade alta, média e baixa, em cartas feitas por município. O pacote costuma trazer também relevo, solos e geologia.",
+   "pagina": "https://rigeo.sgb.gov.br/",
+   "cartas": true,
+   "wms": {
+    "base": "https://opendata.sgb.gov.br/geoserver/ows",
+    "camada": "gestao-territorial:suscetibilidade_movimento_de_massa,gestao-territorial:suscetibilidade_inundacao"
+   },
+   "pesado": true,
+   "tags": [
+    "risco",
+    "deslizamento",
+    "inundação",
+    "movimento de massa",
+    "encosta",
+    "enchente",
+    "CPRM",
+    "defesa civil",
+    "plano diretor"
+   ],
+   "observacao": "No mapa, o deslizamento vai do amarelo (baixa) ao marrom (alta), e a inundação aparece em azul. A escala muda conforme o município e está na página da carta. Serve para planejamento e não substitui estudo no terreno."
+  },
+  {
+   "id": "suscetibilidade-enxurrada",
+   "nome": "Bacias suscetíveis a enxurrada",
+   "tema": "fisico",
+   "fonte": "sgb",
+   "geometria": "poligono",
+   "cor": "#3f6fb0",
+   "descricao": "Bacias onde a água pode subir de repente e com força, nos municípios já mapeados.",
+   "pagina": "https://opendata.sgb.gov.br/catalogue/#/dataset/662",
+   "ogc": {
+    "base": "https://opendata.sgb.gov.br/geoserver/ows",
+    "camada": "gestao-territorial:suscetibilidade_enxurrada",
+    "uf": {
+     "campo": "uf",
+     "modo": "igual"
+    },
+    "municipio": {
+     "campo": "municipio",
+     "modo": "nome"
+    }
+   },
+   "ano": 2026,
+   "pesado": true,
+   "tags": [
+    "risco",
+    "enxurrada",
+    "inundação",
+    "suscetibilidade",
+    "CPRM",
+    "defesa civil"
+   ]
+  },
+  {
+   "id": "suscetibilidade-corrida-massa",
+   "nome": "Bacias suscetíveis a corrida de massa",
+   "tema": "fisico",
+   "fonte": "sgb",
+   "geometria": "poligono",
+   "cor": "#7a4a32",
+   "descricao": "Bacias onde lama, pedras e troncos podem descer a encosta, nos municípios já mapeados.",
+   "pagina": "https://opendata.sgb.gov.br/catalogue/#/dataset/661",
+   "ogc": {
+    "base": "https://opendata.sgb.gov.br/geoserver/ows",
+    "camada": "gestao-territorial:suscetibilidade_corrida_de_massa",
+    "uf": {
+     "campo": "uf",
+     "modo": "igual"
+    },
+    "municipio": {
+     "campo": "municipio",
+     "modo": "nome"
+    }
+   },
+   "ano": 2026,
+   "tags": [
+    "risco",
+    "corrida de detritos",
+    "lama",
+    "deslizamento",
+    "suscetibilidade",
+    "CPRM",
+    "defesa civil"
+   ]
+  },
+  {
+   "id": "risco-geologico",
+   "nome": "Áreas de risco geológico",
+   "tema": "fisico",
+   "fonte": "sgb",
+   "geometria": "poligono",
+   "cor": "#b3261e",
+   "descricao": "Áreas habitadas com risco de deslizamento, inundação ou erosão, com grau de risco, moradores e medidas sugeridas.",
+   "pagina": "https://opendata.sgb.gov.br/catalogue/#/dataset/660",
+   "ogc": {
+    "base": "https://opendata.sgb.gov.br/geoserver/ows",
+    "camada": "gestao-territorial:risco_geologico",
+    "uf": {
+     "campo": "uf",
+     "modo": "igual"
+    },
+    "municipio": {
+     "campo": "municipio",
+     "modo": "nome"
+    }
+   },
+   "ano": 2026,
+   "tags": [
+    "risco",
+    "deslizamento",
+    "inundação",
+    "erosão",
+    "enchente",
+    "setor de risco",
+    "CPRM",
+    "defesa civil"
+   ],
+   "observacao": "Licença CC BY-NC 4.0: o uso comercial depende de autorização do SGB. Só entram áreas com moradores, levantadas com a Defesa Civil."
   },
   {
    "id": "vegetacao",
@@ -2464,6 +2626,30 @@
     "parque municipal"
    ],
    "observacao": "O cadastro nacional do MMA (julho de 2026) lista só 2 UCs municipais no Tocantins. Confirme a lei de criação de cada uma."
+  },
+  {
+   "id": "solos-to",
+   "nome": "Solos do Tocantins (1:1.000.000)",
+   "tema": "tocantins",
+   "estado": "TO",
+   "fonte": "ibge",
+   "geometria": "poligono",
+   "cor": "#a0713c",
+   "descricao": "Mapa exploratório de solos do estado, em um arquivo leve (9 MB) já no limite do Tocantins.",
+   "pagina": "https://metadadosgeo.ibge.gov.br/geonetwork_ibge/srv/api/records/d8bf4a56-bf4d-4a60-bdc1-47d9189d72a5",
+   "ogc": {
+    "base": "https://geoservicos.ibge.gov.br/geoserver/ows",
+    "camada": "CREN:solos_to_1000"
+   },
+   "escala": "1:1.000.000",
+   "ano": 2007,
+   "tags": [
+    "solo",
+    "pedologia",
+    "latossolo",
+    "neossolo"
+   ],
+   "observacao": "Boa para mapas do estado inteiro. Para município ou bacia, use a camada “Solos”, em Meio físico: é mais detalhada (1:250.000)."
   }
  ]
 }

@@ -72,6 +72,10 @@
   "situacao": "ok",
   "data": "2026-12-30"
  },
+ "cartas-suscetibilidade": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
  "cidades": {
   "situacao": "ok",
   "data": "2026-12-30"
@@ -207,6 +211,10 @@
   "situacao": "ok",
   "data": "2026-12-30"
  },
+ "pocos-siagas": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
  "pontos-cotados": {
   "situacao": "ok",
   "data": "2026-12-30"
@@ -275,6 +283,10 @@
   "situacao": "ok",
   "data": "2026-12-30"
  },
+ "risco-geologico": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
  "rodovias": {
   "situacao": "ok",
   "data": "2026-12-30"
@@ -288,6 +300,18 @@
   "data": "2026-12-30"
  },
  "sitios-arqueologicos-poligonos": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "solos-to": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "suscetibilidade-corrida-massa": {
+  "situacao": "ok",
+  "data": "2026-12-30"
+ },
+ "suscetibilidade-enxurrada": {
   "situacao": "ok",
   "data": "2026-12-30"
  },
