@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Bóta o Shape: guia de uso</title>
+<style>
+@font-face{font-family:Barlow;font-weight:400;src:url(../../docs/vendor/fonts/barlow-latin-400-normal.woff2)}
+@font-face{font-family:Barlow;font-weight:500;src:url(../../docs/vendor/fonts/barlow-latin-500-normal.woff2)}
+@font-face{font-family:Barlow;font-weight:600;src:url(../../docs/vendor/fonts/barlow-latin-600-normal.woff2)}
+@font-face{font-family:"Barlow Condensed";font-weight:600;src:url(../../docs/vendor/fonts/barlow-condensed-latin-600-normal.woff2)}
+@page{size:A4;margin:20mm 20mm 19mm;
+  @bottom-left{content:"Bóta o Shape: guia de uso";font:400 8.5pt Barlow;color:#4d5f64}
+  @bottom-right{content:counter(page);font:600 9.5pt Barlow;color:#1d5c38}}
+@page:first{@bottom-left{content:none}@bottom-right{content:none}}
+*{box-sizing:border-box}
+body{margin:0;font:400 10.8pt/1.5 Barlow,sans-serif;color:#17262b;-webkit-print-color-adjust:exact}
+h1,h2,h3,p,ul,ol,table,figure{margin:0;padding:0}
+h2{font:600 23pt/1.1 "Barlow Condensed";color:#1d5c38;margin-bottom:4mm;break-after:avoid}
+h3{font:600 13.5pt/1.25 "Barlow Condensed";margin:5.5mm 0 1.5mm;break-after:avoid}
+p+p{margin-top:2.5mm}
+p{orphans:3;widows:3}
+strong{font-weight:600}
+a{color:#1d5c38}
+ul,ol{padding-left:5.5mm}
+li{margin:1.3mm 0;break-inside:avoid}
+ol li::marker{font-weight:600;color:#1d5c38}
+section{break-before:page}
+section.segue{break-before:auto;margin-top:11mm}
+img{display:block;max-width:100%}
+figure{margin:4mm 0;break-inside:avoid}
+figure img{border:1px solid #c9d3d6;border-radius:4px}
+figcaption{margin-top:1.5mm;font-size:9pt;color:#4d5f64}
+table{width:100%;border-collapse:collapse;margin:3mm 0;font-size:10pt;line-height:1.4}
+th{text-align:left;font-weight:600;color:#1d5c38;border-bottom:1.5px solid #1d5c38;padding:1.5mm 3mm 1.5mm 0}
+td{vertical-align:top;border-bottom:1px solid #c9d3d6;padding:1.8mm 3mm 1.8mm 0}
+tr{break-inside:avoid}
+td:first-child{font-weight:500}
+.num{display:inline-block;width:5.4mm;height:5.4mm;border-radius:50%;background:#c2410c;color:#fff;font:600 9.5pt/5.4mm Barlow;text-align:center}
+.passos{list-style:none;padding:0}
+.passos li{display:grid;grid-template-columns:8.5mm 1fr;margin:2mm 0}
+.aviso{margin:4mm 0;padding:3mm 4mm;background:#eef2f3;border-radius:4px;break-inside:avoid}
+.capa{height:255mm;display:flex;flex-direction:column;justify-content:center}
+.capa img{height:58mm;align-self:flex-start;margin-left:-2mm}
+.capa h1{font:600 66pt/1 "Barlow Condensed";margin-top:7mm}
+.capa .frase{font-size:15pt;color:#4d5f64;margin-top:2mm}
+.capa .tipo{font:600 27pt/1.1 "Barlow Condensed";color:#1d5c38;margin-top:20mm}
+.capa .pe{margin-top:3mm;color:#4d5f64}
+.sumario{list-style:none;padding:0;font-size:12pt}
+.sumario a{display:flex;gap:3mm;padding:2.1mm 0;border-bottom:1px solid #c9d3d6;color:inherit;text-decoration:none}
+.sumario b{width:7mm;color:#1d5c38;font-weight:600}
+.sumario i{margin-left:auto;font-style:normal;font-weight:600;color:#1d5c38}
+.celulares{display:grid;grid-template-columns:60mm 60mm;gap:9mm}
+.duvida{break-inside:avoid;margin-bottom:4.5mm}
+.duvida h3{margin:0 0 .8mm}
+.fala p{font-size:13pt;line-height:1.55}
+.cinza{color:#4d5f64}
+.ref{font-size:10pt;padding:3mm 4mm;border:1px solid #c9d3d6;border-radius:4px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+
+<div class="capa">
+  <img src="../../docs/img/logo.svg" alt="Braço forte, símbolo do Bóta o Shape">
+  <h1>Bóta o Shape</h1>
+  <p class="frase">Shapefiles oficiais para mapas ambientais do Brasil</p>
+  <p class="tipo">Guia de uso</p>
+  <p class="pe">Gil Pereira, {{MES}}<br><a href="{{SITE}}">{{SITE_CURTO}}</a></p>
+</div>
+
+<section>
+  <h2>O que você encontra aqui</h2>
+  <ul class="sumario">{{SUMARIO}}</ul>
+</section>
+
+<section id="s1">
+  <h2>O que é o Bóta o Shape</h2>
+  <p>É um site gratuito que reúne em um só lugar as camadas mais usadas em mapas ambientais do Brasil: limites, rios, solos, relevo, vegetação, áreas protegidas, desmatamento, mineração e outras. São <strong>{{CAMADAS}} camadas de {{FONTES}} instituições</strong>, organizadas em {{TEMAS}} temas.</p>
+  <p>Você escolhe o estado e o município, vê a camada no mapa e baixa. Não precisa de cadastro nem de instalar nada.</p>
+  <h3>De onde vêm os arquivos</h3>
+  <p>A plataforma não é dona dos dados. Na maioria das camadas, o botão de baixar busca o arquivo direto no servidor da instituição que o produziu, como IBGE, INPE ou ANA. Isso tem duas consequências:</p>
+  <ul>
+    <li>você recebe o dado como a instituição o publica (só na camada de piscicultura o site deixa de fora as colunas com dados de pessoas);</li>
+    <li>se o servidor da instituição estiver fora do ar, o download também falha.</li>
+  </ul>
+  <h3>Para quem serve</h3>
+  <p>Para estudantes, professores, consultores e qualquer pessoa que precise de uma base confiável para montar um mapa em programas como o QGIS.</p>
+  <div class="aviso"><strong>Nunca trabalhou com shapefile?</strong> É um formato de arquivo que guarda desenhos no mapa (pontos, linhas ou áreas) junto com uma tabela de informações. A camada de municípios, por exemplo, traz o contorno de cada um, o nome, o código e a área.</div>
+</section>
+
+<section id="s2">
+  <h2>Seu primeiro download</h2>
+  <p>No computador, são cinco passos. O exemplo é o mapa de solos de Palmas, no Tocantins.</p>
+  <figure><img src="img/pc.jpg" alt="Tela principal da plataforma no computador, com os cinco passos numerados"></figure>
+  <ol class="passos">
+    <li><span class="num">1</span><span><strong>Escolha o lugar.</strong> Selecione o estado e depois digite ou escolha o município. Sem escolher nada, vale o Brasil inteiro.</span></li>
+    <li><span class="num">2</span><span><strong>Abra um tema e clique no nome da camada.</strong> Se souber o que procura, digite na busca: “solos”, “rios”, “PRODES”, “Funai”.</span></li>
+    <li><span class="num">3</span><span><strong>Confira no mapa.</strong> A linha tracejada mostra a área que virá no arquivo.</span></li>
+    <li><span class="num">4</span><span><strong>Clique em “Baixar Shapefile”.</strong> Ao lado ficam os outros formatos, quando existem.</span></li>
+    <li><span class="num">5</span><span><strong>Leia “Sobre a camada”.</strong> Ali estão a descrição, a fonte, a escala, avisos de uso e a referência pronta.</span></li>
+  </ol>
+  <p>O arquivo costuma vir compactado em <strong>.zip</strong>. Para usar no QGIS, nem precisa descompactar: veja <a href="#s7">como abrir no QGIS</a>.</p>
+</section>
+
+<section id="s3">
+  <h2>No celular</h2>
+  <p>O site funciona igual, só que em duas telas: uma com a lista e outra com o mapa.</p>
+  <figure class="celulares">
+    <div><img src="img/cel-lista.jpg" alt="Lista de camadas no celular"><figcaption>Abra um tema e toque no nome da camada.</figcaption></div>
+    <div><img src="img/cel-mapa.jpg" alt="Tela do mapa no celular"><figcaption>Confira o mapa e baixe. “Voltar à lista” leva à tela anterior.</figcaption></div>
+  </figure>
+  <p>O celular é ótimo para consultar e escolher. Para trabalhar com os arquivos, você vai precisar do computador. Uma dica: escolha tudo no celular, copie o endereço da página e mande para você mesmo. Ao abrir no computador, a mesma camada, o mesmo município e as mesmas marcações estarão lá.</p>
+</section>
+
+<section id="s4">
+  <h2>Para que serve cada botão</h2>
+  <table>
+    <tr><th style="width:45mm">Na tela</th><th>O que faz</th></tr>
+    <tr><td>Buscar camada</td><td>Filtra a lista por assunto, sigla ou instituição.</td></tr>
+    <tr><td>Estado e Município</td><td>Definem a área do mapa e do arquivo.</td></tr>
+    <tr><td>Limpar filtros</td><td>Apaga a busca, o estado e o município. As camadas marcadas continuam marcadas.</td></tr>
+    <tr><td>Marcar um conjunto pronto</td><td>Marca de uma vez as camadas de um tipo de mapa.</td></tr>
+    <tr><td>Nome do tema</td><td>Abre e fecha a lista de camadas. O número à direita mostra quantas há e quantas estão marcadas.</td></tr>
+    <tr><td>Recolher</td><td>Fica no fim da lista aberta e fecha o tema sem você precisar voltar ao título.</td></tr>
+    <tr><td>Quadradinho ao lado do nome</td><td>Marca a camada para aparecer no mapa e entrar na lista de downloads.</td></tr>
+    <tr><td>Sobre a camada</td><td>Mostra a descrição, a fonte, a escala, os avisos e a situação do download.</td></tr>
+    <tr><td>Baixar as marcadas</td><td>Abre a lista com o link de cada camada marcada e as referências.</td></tr>
+    <tr><td>Desmarcar todas</td><td>Limpa a seleção de camadas.</td></tr>
+    <tr><td>Reportar erro</td><td>Abre uma janela para escrever ao criador da plataforma.</td></tr>
+    <tr><td>Ajuda (?)</td><td>Abre este guia.</td></tr>
+  </table>
+  <p>Algumas camadas, como os focos de calor, têm também a escolha do <strong>ano</strong>.</p>
+  <h3>A ficha de cada camada</h3>
+  <p>É o que aparece em “Sobre a camada”. Vale ler antes de usar o dado, principalmente a escala e os avisos.</p>
+  <figure style="width:105mm"><img src="img/sobre.jpg" alt="Ficha da camada de solos, com descrição, fonte, escala, formato e situação"></figure>
+</section>
+
+<section id="s5">
+  <h2>Como baixar várias camadas</h2>
+  <ol>
+    <li>Escolha o estado e o município.</li>
+    <li>Marque o quadradinho de cada camada ou use um conjunto pronto.</li>
+    <li>Clique em <strong>Baixar as marcadas</strong>, na barra de baixo.</li>
+    <li>Na janela, clique no link de cada camada. Os arquivos vêm um por um, porque cada um sai de um servidor diferente.</li>
+  </ol>
+  <figure style="width:92mm"><img src="img/pacote.jpg" alt="Janela com a lista das camadas marcadas e os links para baixar"><figcaption>O texto pequeno sob cada nome diz o que virá no arquivo.</figcaption></figure>
+  <h3>Conjuntos prontos</h3>
+  <table><tr><th style="width:50mm">Conjunto</th><th>Camadas que marca</th></tr>{{KITS}}</table>
+  <p>O conjunto é um ponto de partida. Marque ou desmarque o que quiser depois.</p>
+</section>
+
+<section id="s6">
+  <h2>O que vem no arquivo</h2>
+  <p>Cada instituição entrega o dado de um jeito. Por isso, nem todo arquivo vem cortado exatamente no limite do município. O site sempre avisa antes, no texto abaixo do nome da camada.</p>
+  <table>
+    <tr><th style="width:52mm">O site diz</th><th>O que você recebe</th></tr>
+    <tr><td>Palmas (TO)</td><td>Só os dados daquele município.</td></tr>
+    <tr><td>Retângulo em volta de Palmas (TO)</td><td>Tudo o que toca o retângulo tracejado, inclusive partes dos municípios vizinhos. Para o limite exato, recorte no QGIS.</td></tr>
+    <tr><td>Tocantins</td><td>O estado inteiro, porque o órgão não separa por município.</td></tr>
+    <tr><td>Arquivo completo, sem recorte</td><td>A base toda. O órgão só publica assim.</td></tr>
+    <tr><td>Escolha um município para baixar</td><td>Falta escolher o lugar: os arquivos são separados por município.</td></tr>
+    <tr><td>Download no site do órgão</td><td>O botão abre a página certa, e o download termina lá.</td></tr>
+    <tr><td>Fora do ar no site do órgão</td><td>O serviço está suspenso. A camada volta quando o órgão voltar.</td></tr>
+  </table>
+  <h3>Qual formato escolher</h3>
+  <table>
+    <tr><th style="width:30mm">Formato</th><th>Quando usar</th></tr>
+    <tr><td>Shapefile</td><td>O mais comum. Abre no QGIS, no ArcGIS e em quase todo programa de mapas.</td></tr>
+    <tr><td>GeoJSON</td><td>Um arquivo só, bom para o QGIS e para mapas na internet. Use se o shapefile falhar.</td></tr>
+    <tr><td>KML</td><td>Para ver no Google Earth.</td></tr>
+    <tr><td>CSV</td><td>A tabela de informações, para abrir em planilha.</td></tr>
+    <tr><td>GeoPackage</td><td>Formato moderno, usado nas bacias da ANA. Abre direto no QGIS.</td></tr>
+    <tr><td>GeoTIFF</td><td>Imagem com posição no mapa, usada em altitude, declividade e MapBiomas.</td></tr>
+    <tr><td>.tar</td><td>Pacote compactado da FBDS. No Windows 11, abre com dois cliques; no Windows 10, use o 7-Zip.</td></tr>
+  </table>
+</section>
+
+<section id="s7">
+  <h2>Como abrir no QGIS</h2>
+  <p>O QGIS é um programa de mapas gratuito, disponível em <a href="https://qgis.org">qgis.org</a>. Os nomes dos menus abaixo são da versão em português e podem variar um pouco entre versões.</p>
+  <h3>Abrir a camada</h3>
+  <p>Arraste o arquivo .zip para dentro da janela do QGIS. Se preferir o menu, use <strong>Camada &gt; Adicionar camada &gt; Adicionar camada vetorial</strong>.</p>
+  <p>Se descompactar, mantenha juntos todos os arquivos que vieram no pacote (.shp, .shx, .dbf, .prj). O shapefile depende deles para abrir no lugar certo e com a tabela.</p>
+  <h3>Recortar no limite do município</h3>
+  <ol>
+    <li>Na plataforma, baixe também a camada <strong>Municípios</strong> com o seu município escolhido.</li>
+    <li>No QGIS, abra <strong>Vetor &gt; Geoprocessamento &gt; Recortar</strong>.</li>
+    <li>Em camada de entrada, escolha a que você quer cortar. Em camada de sobreposição, escolha o município.</li>
+    <li>Execute e salve o resultado.</li>
+  </ol>
+  <h3>Juntar arquivos que vieram em partes</h3>
+  <p>Use <strong>Vetor &gt; Gerenciar dados &gt; Mesclar camadas vetoriais</strong>.</p>
+  <h3>Imagens (GeoTIFF)</h3>
+  <ul>
+    <li>Para abrir, arraste o arquivo para o QGIS, como nas outras camadas.</li>
+    <li>Para juntar folhas vizinhas, use <strong>Raster &gt; Miscelânea &gt; Mosaico</strong> (em algumas versões, “Mesclar”).</li>
+    <li>Para cortar no município, use <strong>Raster &gt; Extrair &gt; Recortar raster pela camada de máscara</strong>.</li>
+  </ul>
+  <h3>Medir áreas e distâncias</h3>
+  <p>Muitas camadas vêm em graus (latitude e longitude). Para medir em metros ou hectares, converta antes com <strong>Vetor &gt; Gerenciar dados &gt; Reprojetar camada</strong> e escolha o sistema da sua região. Em Palmas, é o <strong>SIRGAS 2000 / UTM 22S (EPSG:31982)</strong>; no leste do Tocantins, o <strong>UTM 23S (EPSG:31983)</strong>.</p>
+</section>
+
+<section id="s8">
+  <h2>Temas e instituições</h2>
+  <table><tr><th style="width:48mm">Tema</th><th style="width:20mm">Camadas</th><th>Exemplos</th></tr>{{TABELA_TEMAS}}</table>
+  <h3>Quem produz os dados</h3>
+  <p>{{LISTA_FONTES}}</p>
+</section>
+
+<section id="s9">
+  <h2>Como citar e respeitar as licenças</h2>
+  <p>Os dados pertencem às instituições que os produziram. Em trabalhos acadêmicos, relatórios e mapas, cite sempre a instituição de origem, e não o Bóta o Shape.</p>
+  <h3>A referência já vem pronta</h3>
+  <p>Em “Sobre a camada”, clique em <strong>Copiar referência ABNT</strong>. Para várias camadas, use <strong>Copiar referências</strong> na janela das marcadas. O texto sai assim:</p>
+  <p class="ref">{{REFERENCIA}}</p>
+  <p>No mapa, coloque também a fonte na legenda ou no rodapé. Por exemplo: “Fonte dos dados: IBGE. Elaboração: seu nome, ano”. Confira sempre as normas da sua instituição.</p>
+  <h3>Cada camada tem a sua regra</h3>
+  <ul>
+    <li><strong>Áreas de risco geológico (SGB):</strong> a licença não permite uso comercial. Serve para estudo e pesquisa, mas não para trabalho pago sem autorização do SGB.</li>
+    <li><strong>Poços (SIAGAS), bacias suscetíveis a enxurrada e a corrida de massa (SGB):</strong> a instituição não informa a licença. Consulte o SGB antes de usar em trabalho pago ou de redistribuir.</li>
+    <li><strong>Aquíferos, infiltração e vulnerabilidade dos aquíferos do Tocantins (SGB):</strong> uso livre, inclusive comercial, desde que citada a fonte.</li>
+  </ul>
+  <p>Nas demais, vale o que diz a página da instituição, que você abre pelo link da fonte em “Sobre a camada”.</p>
+  <div class="aviso"><strong>Escala importa.</strong> Uma camada de 1:1.000.000 serve para um mapa do estado, mas é grosseira demais para uma propriedade. Veja a escala em “Sobre a camada” antes de tirar conclusões. Para licenciamento, confirme a informação com o órgão responsável e em campo.</div>
+</section>
+
+<section id="s10">
+  <h2>Dúvidas frequentes</h2>
+  <div class="duvida"><h3>É gratuito? Preciso me cadastrar?</h3><p>É gratuito e sem cadastro. Alguns downloads terminam no site da instituição, que pode ter regras próprias.</p></div>
+  <div class="duvida"><h3>O download não funcionou. O que faço?</h3><p>Espere um pouco e tente de novo, porque os servidores públicos oscilam. Se continuar, tente outro formato ou uma área menor. Você também pode abrir a página da fonte em “Sobre a camada”. Persistindo, use “Reportar erro”.</p></div>
+  <div class="duvida"><h3>Por que o arquivo trouxe municípios vizinhos?</h3><p>Porque aquela base não identifica o município de cada elemento, e o corte é feito por um retângulo. Veja <a href="#s7">como recortar no QGIS</a>.</p></div>
+  <div class="duvida"><h3>Marquei a camada e não apareceu link para baixar.</h3><p>Leia o texto abaixo do nome. Quase sempre falta escolher o estado ou o município. As camadas da FBDS, por exemplo, só saem por município.</p></div>
+  <div class="duvida"><h3>Por que o desmatamento veio em partes?</h3><p>O INPE entrega no máximo 50 mil polígonos por arquivo. Quando a área passa disso, o site divide o pedido. Baixe todas as partes e junte no QGIS.</p></div>
+  <div class="duvida"><h3>O arquivo veio vazio.</h3><p>Pode não haver nada daquele tema no lugar escolhido. Confira no mapa ou amplie para o estado.</p></div>
+  <div class="duvida"><h3>Os acentos apareceram trocados no QGIS.</h3><p>Clique com o botão direito na camada, abra <strong>Propriedades &gt; Fonte</strong> e mude a codificação da fonte de dados para UTF-8 ou ISO-8859-1.</p></div>
+  <div class="duvida"><h3>Duas camadas não se encaixam.</h3><p>Em geral, uma delas está com o sistema de coordenadas errado. Veja em <strong>Propriedades &gt; Fonte</strong>. Pequenas diferenças entre camadas de escalas diferentes são normais.</p></div>
+  <div class="duvida"><h3>Os dados estão atualizados?</h3><p>A data no rodapé é a da última atualização do catálogo da plataforma. A idade de cada base varia: veja a descrição e a página da fonte.</p></div>
+  <div class="duvida"><h3>Posso usar no TCC ou em um trabalho pago?</h3><p>No TCC, em geral pode, citando a fonte. Em trabalho pago, confira antes a <a href="#s9">licença da camada</a>.</p></div>
+  <div class="duvida"><h3>A camada não aparece no mapa. Ela está com defeito?</h3><p>Nem sempre. Algumas só aparecem com o mapa mais próximo, e outras não têm prévia porque o órgão não oferece. Leia o aviso sobre o mapa, se houver, e tente baixar mesmo assim.</p></div>
+  <div class="duvida"><h3>Preciso do QGIS?</h3><p>Para montar o mapa, você precisa de um programa que leia shapefile. O QGIS é gratuito, mas outros também servem. Para só olhar o lugar, o KML abre no Google Earth.</p></div>
+  <div class="duvida"><h3>O site parece diferente do que mostra este guia.</h3><p>A plataforma continua recebendo melhorias. Se você já tinha a página aberta, recarregue com Ctrl + F5 para ver a versão mais nova.</p></div>
+  <div class="duvida"><h3>Posso compartilhar o que escolhi?</h3><p>Pode. Copie o endereço da página e envie. Quem abrir verá a mesma camada, o mesmo lugar e as mesmas marcações.</p></div>
+  <div class="duvida"><h3>Dá para usar sem baixar o arquivo?</h3><p>Em muitas camadas, sim. “Sobre a camada” tem o botão <strong>Copiar endereço WFS para o QGIS</strong>, que liga o QGIS direto ao servidor da instituição.</p></div>
+  <div class="duvida"><h3>Não achei a camada de que preciso.</h3><p>Tente outra palavra na busca ou limpe os filtros. Se não houver mesmo, mande a sugestão por e-mail, de preferência com o endereço de onde o dado é publicado.</p></div>
+</section>
+
+<section id="s11" class="fala">
+  <h2>De onde veio a ideia</h2>
+  <p>Vendo a dificuldade de alguns colegas de curso para encontrar arquivos específicos para os seus trabalhos acadêmicos, pensei que reunir tudo em um só lugar talvez pudesse ser útil para alguém.</p>
+  <p>O nome é um trocadilho com a gíria de quem frequenta academia. Lá, shape é o corpo. Aqui, é o tipo de arquivo que a plataforma reúne. Por isso o braço forte no símbolo: shape em forma, corpo em forma.</p>
+  <p>Explore a plataforma, teste as camadas, compare os temas e veja o que dá para descobrir sobre o seu município. E, se algo puder melhorar, me conte.</p>
+  <p><strong>Gil Pereira</strong><br><span class="cinza">Acadêmico de Engenharia Ambiental da UFT</span></p>
+</section>
+
+<section id="s12" class="segue">
+  <h2>Créditos e agradecimentos</h2>
+  <p><strong>Ideia, escolhas e direção do projeto:</strong> Gil Pereira.</p>
+  <p><strong>Desenvolvimento com inteligência artificial:</strong> a plataforma foi construída com a ajuda do Claude, assistente de inteligência artificial da Anthropic. Ele escreveu o código, ajudou a localizar e testar as bases de dados, desenhou o símbolo e redigiu os textos, inclusive os deste guia, a partir das decisões e correções do Gil.</p>
+  <p><strong>Dados:</strong> das instituições listadas em <a href="#s8">Temas e instituições</a>.</p>
+  <p><strong>Ferramentas abertas:</strong> Leaflet (mapa), OpenStreetMap e seus colaboradores (fundo do mapa) e a fonte Barlow.</p>
+  <p>Obrigado a todos que quiserem contribuir com melhorias: quem testa, avisa de um erro, sugere uma camada ou indica a plataforma a um colega. É assim que ela melhora.</p>
+</section>
+
+<section id="s13" class="segue" style="break-inside:avoid">
+  <h2>Contato</h2>
+  <p>Dúvidas, erros, sugestões de camadas e ideias: <a href="mailto:gilvan.pereira@uft.edu.br">gilvan.pereira@uft.edu.br</a>.</p>
+  <p>Para avisar de um erro, o mais prático é o link <strong>Reportar erro</strong>, no rodapé do site. A mensagem já leva o endereço da tela em que você estava, o que ajuda a encontrar o problema.</p>
+  <p class="cinza">Projeto independente, sem vínculo oficial com a Universidade Federal do Tocantins (UFT).</p>
+</section>
+</body>
+</html>

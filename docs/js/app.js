@@ -114,7 +114,7 @@ const EXPLICA = {
   carta: () => 'Na página da carta, baixe o .zip dos dados vetoriais, que em geral começa com “sig”. Ele traz os shapefiles e pode passar de 1 GB. O PDF é o mapa pronto.',
   vazio: (c) => `O ${cat.fontes[c.fonte].sigla} não tem nada mapeado em ${nomeRecorte()} nesta camada. Isso não quer dizer que não haja risco no lugar.`,
   escolher: (c) => (c.cartas ? 'Há uma carta por município. Escolha o estado e o município.' : c.pasta ? 'Os arquivos são separados por município. Escolha o estado e o município.' : c.folhas ? 'Escolha um estado ou município para ver quais folhas baixar.' : 'O arquivo do Brasil inteiro passa do limite do servidor. Escolha um estado ou município.'),
-  folhas: () => 'Cada folha é uma imagem (GeoTIFF). Se houver mais de uma, junte no QGIS em Raster > Miscelânea > Mesclar. Depois recorte em Raster > Extrair > Recortar raster pela camada de máscara.',
+  folhas: () => 'Cada folha é uma imagem (GeoTIFF). Se houver mais de uma, junte no QGIS em Raster > Miscelânea > Mosaico (ou Mesclar, conforme a versão). Depois recorte em Raster > Extrair > Recortar raster pela camada de máscara.',
   pasta: (c) => (nomePasta(estado.municipio, grades.fbds)
     ? 'O pacote .tar abre no Windows 11 com dois cliques e no Windows 10 com o 7-Zip. O servidor da FBDS às vezes recusa o pedido: se der erro, espere um pouco e tente de novo.'
     : `A ${cat.fontes[c.fonte].sigla} não mapeou ${nomeRecorte()}.`),
@@ -586,6 +586,19 @@ function ligarEventos() {
   $('email-texto').addEventListener('input', atualizarEmail);
   $('fechar-email').addEventListener('click', () => $('email').close());
   $('email-copiar').addEventListener('click', () => copiar(`Para: ${email.para}\nAssunto: ${email.assunto}\n\n${$('email-texto').value}`, 'Mensagem copiada'));
+  // O balão acompanha o mouse, à esquerda do cursor e sem cobrir o ícone. Pelo teclado, fica ao lado dele. Toque não mostra balão.
+  const balao = (x, y) => {
+    $('balao').hidden = false;
+    $('balao').style.left = `${Math.min(x - 12, $('ajuda').getBoundingClientRect().left - 5)}px`;
+    $('balao').style.top = `${y}px`;
+  };
+  const semBalao = () => { $('balao').hidden = true; };
+  for (const tipo of ['pointerenter', 'pointermove']) $('ajuda').addEventListener(tipo, (e) => { if (e.pointerType === 'mouse') balao(e.clientX, e.clientY); });
+  $('ajuda').addEventListener('focus', () => {
+    const r = $('ajuda').getBoundingClientRect();
+    if ($('ajuda').matches(':focus-visible')) balao(r.left, r.top + r.height / 2);
+  });
+  for (const tipo of ['pointerleave', 'blur', 'click']) $('ajuda').addEventListener(tipo, semBalao);
   $('copiar-refs').addEventListener('click', () => copiar($('pacote-refs').value, 'Referências copiadas'));
   mapa.on('moveend', agendarMapa);
   // A barra de seleção e a tela do celular mudam o tamanho do mapa sem redimensionar a janela.

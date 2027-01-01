@@ -76,6 +76,18 @@ python3 scripts/verificar.py biomas
 
 Órgãos públicos mudam endereços sem aviso. Rode `python3 scripts/verificar.py` de tempos em tempos (leva cerca de dois minutos) e corrija o que falhar. Quando trocar o arquivo do CNUC na camada `ucs`, rode também `python3 scripts/gerar_ucs_naturatins.py` e atualize a data da camada `ucs-naturatins`. O link das UCs federais do ICMBio tem a data no nome do arquivo e muda a cada atualização.
 
+## Guia em PDF
+
+O ícone "?" do rodapé abre `docs/guia-bota-o-shape.pdf`. O texto fica em `scripts/guia/guia.html`; as quantidades, os temas e as instituições vêm do catálogo. Depois de mudar o texto, o catálogo ou o visual do site:
+
+```
+(cd docs && python3 -m http.server 8135)          # em outra janela
+node scripts/guia/telas.js http://127.0.0.1:8135/  # só se o visual mudou
+node scripts/guia/gerar.js
+```
+
+Precisa do Playwright com Chromium e do `pdftotext`. Aumente o `?n=` do link em `docs/index.html`, para o navegador não abrir o PDF antigo.
+
 ## Limites conhecidos
 
 - O recorte por retângulo traz feições vizinhas. O corte exato é feito no QGIS.

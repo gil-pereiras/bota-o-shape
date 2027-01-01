@@ -190,3 +190,9 @@ test('a página aponta para a versão atual dos arquivos', async () => {
   const usadas = readFileSync(`${raiz}docs/index.html`, 'utf8').match(/\?v=\w+/g);
   assert.deepEqual(usadas, Array(3).fill(`?v=${v}`), 'rode python3 scripts/versao.py');
 });
+
+test('o ícone de ajuda aponta para um PDF que existe', () => {
+  const pagina = readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8');
+  const arquivo = pagina.match(/id="ajuda" href="([^"?]+)/)[1];
+  assert.equal(readFileSync(new URL(`../docs/${arquivo}`, import.meta.url)).subarray(0, 5).toString(), '%PDF-');
+});
