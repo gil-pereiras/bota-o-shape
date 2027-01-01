@@ -43,6 +43,16 @@ function desenharLista() {
     const titulo = el('summary', {}, el('h2', { textContent: t.nome }), el('span', { className: 'conta' }));
     // Durante a busca, tudo o que foi achado fica à mostra; depois volta como a pessoa deixou.
     const tema = el('details', { className: 'tema', open: !!estado.texto || estado.abertos.has(t.id) }, titulo, el('ul', {}, ...itens.map(itemLista)));
+    // No fim da lista, para não precisar voltar ao título. A vista vai para ele, que é onde a pessoa estava.
+    const recolher = botao('Recolher', () => {
+      tema.open = false;
+      if (!estado.texto) estado.abertos.delete(t.id);
+      titulo.focus({ preventScroll: true });
+      titulo.scrollIntoView({ block: 'nearest' });
+    });
+    recolher.className = 'recolher';
+    recolher.setAttribute('aria-label', `Recolher ${t.nome}`);
+    tema.append(recolher);
     titulo.addEventListener('click', () => { if (!estado.texto) estado.abertos[tema.open ? 'delete' : 'add'](t.id); });
     return tema;
   }));

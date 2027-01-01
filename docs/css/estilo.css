@@ -48,6 +48,10 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:18rem minmax(0,1fr)}
 .conta.tem{color:var(--mata);font-weight:600}
 .tema ul{padding-bottom:.4rem}
 .tema ul{list-style:none}
+.recolher{display:flex;align-items:center;gap:.6rem;width:100%;min-height:44px;padding:.35rem 1rem;border:0;border-radius:0;color:var(--mata);text-align:left}
+.recolher::before{content:"";flex:none;width:8px;height:8px;margin:4px 3px 0;border:solid;border-width:2px 0 0 2px;transform:rotate(45deg)}
+.recolher:focus-visible{outline-offset:-3px}
+.tema summary{scroll-margin:.5rem 0}
 .camada{display:grid;grid-template-columns:40px 1fr;align-items:stretch}
 .camada:hover{background:var(--fundo)}
 .camada.ativa{background:var(--ativo)}
@@ -128,6 +132,7 @@ textarea{width:100%;padding:.6rem;border:1px solid var(--linha);border-radius:4p
   /* Na tela da camada, só o que serve a ela: o botão de baixar precisa caber sem rolar. */
   .ver-painel :is(.marca,.campo-busca,.selecao){display:none}
   .camada{scroll-margin:1rem 0 9rem}
+  .tema summary{scroll-margin:1rem 0 9rem}
   .catalogo{padding-bottom:1rem}
   .dica{display:block;padding:.2rem 1.25rem 0;font-weight:500}
   .abrir{grid-template-columns:24px 1fr 8px;min-height:44px;padding-right:1.25rem}
