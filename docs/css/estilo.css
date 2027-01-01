@@ -20,7 +20,7 @@ button:hover{background:var(--fundo)}
 /* Tudo em em: 1.244 (logotipo) + .2 (vão) + 4.616 (nome) = 6.06em, a mesma largura da frase, que mede 22.134 vezes a própria letra. */
 .marca{font-size:2.75rem;white-space:nowrap}
 .marca h1{display:flex;align-items:center;gap:.2em;font:600 1em/1 "Barlow Condensed",Barlow,sans-serif}
-.marca img{width:auto;height:1.3178em}
+.marca img{width:auto;height:1.3044em}
 .marca p{color:var(--tinta-2);font-size:.2738em;line-height:1.3;margin-top:.25em}
 .filtros{flex:1 1 34rem;display:grid;grid-template-columns:minmax(12rem,1.6fr) minmax(9rem,1fr) minmax(10rem,1fr);gap:.75rem}
 .campo span,.campo label{display:block;font-size:.875rem;font-weight:500;margin-bottom:.2rem}
