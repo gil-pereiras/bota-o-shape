@@ -27,7 +27,6 @@ if __name__ == "__main__":
     texto = pagina.read_text(encoding="utf-8")
     novo = re.sub(r"\?v=\w+", f"?v={versao()}", texto)
     hoje = datetime.now(timezone(timedelta(hours=-3)))  # Brasília
-    novo = re.sub(r"©\d{4}", f"©{hoje:%Y}", novo)
     # A data do rodapé é a dos dados: mudanças só de visual ou de código não contam.
     dados = resumo("data", "dados")
     if f'data-v="{dados}"' not in novo:

@@ -61,15 +61,19 @@ export function modoRecorte(camada, recorte) {
 }
 
 // Camadas com uma tabela por ano (`ogc.anos`): devolve a camada do ano pedido ou, sem ele, a do ano atual.
+// Na virada, o órgão esvazia a tabela do ano atual e demora a publicar a do ano que fechou. Enquanto falta
+// uma no meio, o padrão é o último ano publicado.
 export function comAno(camada, ano = null, hoje = new Date()) {
   const anos = camada.ogc?.anos;
   if (!anos) return camada;
-  const passado = ano >= anos.de && ano <= anos.ate ? Number(ano) : null;
-  const n = passado ?? hoje.getFullYear();
+  const atual = hoje.getFullYear();
+  const valido = (ano >= anos.de && ano <= anos.ate) || Number(ano) === atual;
+  const n = valido ? Number(ano) : anos.ate < atual - 1 ? anos.ate : atual;
+  const passado = n === atual ? null : n;
   return {
     ...camada, ano: n, nome: `${camada.nome}, ${n}`,
     // Sem o período, o INPE desenha no mapa só o último dia do ano.
-    ogc: { ...camada.ogc, camada: camada.ogc.camada.replace('{ANO}', passado ?? 'ano_atual'), tempo: `${n}-01-01/${n}-12-31` },
+    ogc: { ...camada.ogc, camada: camada.ogc.camada.replace('{ANO}', passado ?? 'ano_atual'), tempo: `${n}-01-01/${n}-12-31`, emCurso: n === atual },
   };
 }
 

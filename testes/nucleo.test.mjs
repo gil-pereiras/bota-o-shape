@@ -74,6 +74,11 @@ test('camada por ano troca a tabela, o período e o nome', () => {
   assert.deepEqual([velho.ogc.camada, velho.ogc.tempo, velho.nome, velho.ano], ['f_2010_x', '2010-01-01/2010-12-31', 'Focos, 2010', 2010]);
   for (const ano of [null, 1997, 2026]) assert.equal(comAno(c, ano, hoje).ogc.camada, 'f_ano_atual_x');
   assert.equal(comAno(c, null, hoje).ano, 2026);
+  assert.equal(comAno(c, null, hoje).ogc.emCurso, true);
+  // Virada: 2026 ainda não saiu, então o padrão é 2025, mas o ano novo pode ser escolhido.
+  const janeiro = new Date(2027, 0, 1);
+  for (const ano of [null, 0, 2026]) assert.equal(comAno(c, ano, janeiro).ogc.camada, 'f_2025_x');
+  assert.deepEqual([comAno(c, 2027, janeiro).ogc.camada, comAno(c, 2027, janeiro).ogc.emCurso], ['f_ano_atual_x', true]);
   assert.equal(comAno(semUF, 2010), semUF);
 });
 

@@ -207,6 +207,7 @@ async function preencherLinks(c, caixa, nota, resumido) {
     return caixa.replaceChildren(...acessos.map((a, i) => link(a.url, a.rotulo, i || resumido ? '' : 'primario')));
   }
   const enxugar = (lista) => (resumido && c.ogc && !lista[0].rotulo.startsWith('Parte') ? lista.slice(0, 1) : lista);
+  if (c.ogc?.emCurso) return preencherAnoEmCurso(c, caixa, nota, () => mostrar(enxugar(downloads(c, recorte()))));
   if (!c.ogc?.limite) return mostrar(enxugar(downloads(c, recorte())));
 
   const pedido = urlContagem(c, recorte());
@@ -235,15 +236,30 @@ async function preencherLinks(c, caixa, nota, resumido) {
   }
 }
 
+// A tabela do ano em curso pode estar vazia, e o servidor entregaria um arquivo sem nada.
+async function preencherAnoEmCurso(c, caixa, nota, mostrar) {
+  const pedido = urlContagem(c, recorte());
+  caixa.dataset.pedido = pedido;
+  nota.textContent = 'Conferindo se já há dados…';
+  const total = await contar(c).catch(() => null);
+  if (caixa.dataset.pedido !== pedido) return;
+  nota.textContent = total === 0 ? `O ${cat.fontes[c.fonte].sigla} ainda não tem dados de ${c.ano} em ${nomeRecorte()}. Escolha outro ano.` : '';
+  if (total !== 0) mostrar();
+}
+
 function escolherAno(ano) {
   estado.ano = ano || null;
   for (const c of cat.camadas) porId.set(c.id, comAno(c, estado.ano));
 }
 
-function seletorAno({ ogc: { anos } }) {
-  const s = el('select', { id: 'ano' }, el('option', { value: '', textContent: `${new Date().getFullYear()} (até agora)` }));
-  for (let a = anos.ate; a >= anos.de; a--) s.append(el('option', { value: a, textContent: a }));
-  s.value = estado.ano ?? '';
+function seletorAno({ ano, ogc: { anos } }) {
+  const atual = new Date().getFullYear();
+  const s = el('select', { id: 'ano' }, el('option', { value: atual, textContent: `${atual} (até agora)` }));
+  for (let a = atual - 1; a >= anos.de; a--) {
+    const falta = a > anos.ate;
+    s.append(el('option', { value: a, disabled: falta, textContent: falta ? `${a} (ainda não publicado)` : a }));
+  }
+  s.value = ano;
   s.addEventListener('change', () => { escolherAno(s.value); atualizar(); $('ano').focus(); });
   return el('p', { className: 'campo ano' }, el('label', { htmlFor: 'ano', textContent: 'Ano' }), s);
 }
@@ -529,9 +545,8 @@ async function iniciar() {
   [cat, terr, grades, sgb, status] = await Promise.all([ler('catalogo'), ler('territorios'), ler('grades'), ler('sgb'), ler('status').catch(() => ({}))]);
   for (const c of cat.camadas) if (sgb[c.id]) c.cobertura = sgb[c.id];
   const p = new URLSearchParams(location.hash.slice(1));
-  const anos = cat.camadas.flatMap((c) => c.ogc?.anos ?? []);
-  const ano = Number(p.get('ano'));
-  escolherAno(anos.some((a) => ano >= a.de && ano <= a.ate) ? ano : null);
+  escolherAno(Number(p.get('ano')));
+  $('ano-site').textContent = new Date().getFullYear();
   $('uf').append(...terr.ufs.map((u) => el('option', { value: u.sigla, textContent: u.nome })));
   $('kits').append(...cat.kits.map((k, i) => {
     const b = botao(k.nome, () => marcar(k.camadas, b.getAttribute('aria-pressed') !== 'true'));

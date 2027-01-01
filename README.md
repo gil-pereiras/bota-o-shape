@@ -49,7 +49,7 @@ Inclua um item em `camadas`, no `catalogo.json`. Se o órgão tem GeoServer, use
 
 - `ogc.uf` informa o campo de estado e como ele é preenchido: `igual` (TO), `contem` (TO,MA), `codigo` (17) ou `nome_ou_sigla`. Sem ele, o recorte usa o retângulo do estado.
 - `ogc.limite` e `ogc.ordem` (campo identificador) dividem o download em partes quando o servidor corta o arquivo. O INPE, por exemplo, entrega no máximo 50.000 polígonos e não avisa. O `verificar.py` acusa quando falta essa configuração.
-- `ogc.anos` (`de`, `ate`) é para serviços com uma tabela por ano, como os focos de calor. `{ANO}` no nome da camada é trocado pelo ano ou por `ano_atual`. Quando um ano fecha, aumente `ate`: o `verificar.py` lembra disso.
+- `ogc.anos` (`de`, `ate`) é para serviços com uma tabela por ano, como os focos de calor. `{ANO}` no nome da camada é trocado pelo ano ou por `ano_atual`. Enquanto o ano que fechou não sai, a página abre no último publicado. Quando ele sair, aumente `ate`: o `verificar.py` lembra disso.
 - `ogc.exigeUF: true` só libera o download com um estado escolhido, para bases que passam do limite do servidor no Brasil inteiro.
 - `folhas` (`ZN`, `SN`...) é o produto do Topodata: o site mostra só as folhas que cobrem o recorte.
 - `pasta` é o tema da FBDS, que separa os arquivos por município.
