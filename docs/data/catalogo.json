@@ -1165,7 +1165,7 @@
     "CPRM",
     "defesa civil"
    ],
-   "licenca": "Uso não comercial. Serve para estudo e pesquisa, com citação da fonte. Para trabalho pago, como consultoria, peça autorização ao SGB (licença CC BY-NC 4.0).",
+   "aviso": "Uso não comercial. Serve para estudo e pesquisa, com citação da fonte. Para trabalho pago, como consultoria, peça autorização ao SGB (licença CC BY-NC 4.0).",
    "observacao": "Só entram áreas com moradores, levantadas com a Defesa Civil."
   },
   {
@@ -2637,6 +2637,7 @@
    "geometria": "poligono",
    "cor": "#4f8fc4",
    "descricao": "Aquíferos do estado, com nome, tipo de rocha e produtividade, inclusive os que ficam por baixo do primeiro.",
+   "licenca": "Uso livre, inclusive comercial, com citação da fonte (CC BY 4.0)",
    "pagina": "https://opendata.sgb.gov.br/catalogue/#/dataset/843",
    "ogc": {
     "base": "https://opendata.sgb.gov.br/geoserver/ows",
@@ -2666,7 +2667,8 @@
    "geometria": "poligono",
    "cor": "#3f9b6b",
    "descricao": "Quanto a água da chuva entra no solo, de muito boa a muito ruim, com a classe de solo de cada área.",
-   "pagina": "https://opendata.sgb.gov.br/catalogue/",
+   "licenca": "Uso livre, inclusive comercial, com citação da fonte (CC BY 4.0)",
+   "pagina": "https://opendata.sgb.gov.br/catalogue/#/dataset/836",
    "ogc": {
     "base": "https://opendata.sgb.gov.br/geoserver/ows",
     "camada": "geonode:mapa_hidrogeologico_to_capacidade_de_infiltracao_dos_solos",
@@ -2693,7 +2695,8 @@
    "geometria": "imagem",
    "cor": "#c0392b",
    "descricao": "Facilidade com que uma contaminação na superfície chega à água subterrânea.",
-   "pagina": "https://opendata.sgb.gov.br/catalogue/",
+   "licenca": "Uso livre, inclusive comercial, com citação da fonte (CC BY 4.0)",
+   "pagina": "https://opendata.sgb.gov.br/catalogue/#/map/841",
    "wcs": {
     "base": "https://opendata.sgb.gov.br/geoserver/ows",
     "camada": "geonode__mapa_hidrogeologico_to_vulnerabilidade_natural"

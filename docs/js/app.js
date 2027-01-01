@@ -270,7 +270,7 @@ function desenharDetalhe() {
   const f = cat.fontes[c.fonte];
   const linhas = [
     ['Fonte', link(c.pagina, f.nome)], ['Escala', c.escala], ['Resolução', c.resolucao], ['Versão', c.ano],
-    ['Formato', c.ogc ? 'Shapefile, GeoJSON, KML ou CSV' : c.formato ?? (c.portal ? null : 'Shapefile')], ['Situação', situacao(c)],
+    ['Formato', c.ogc ? 'Shapefile, GeoJSON, KML ou CSV' : c.formato ?? (c.portal ? null : 'Shapefile')], ['Licença', c.licenca], ['Situação', situacao(c)],
   ].filter(([, v]) => v);
   const modo = modoRecorte(c, recorte());
   const contado = c.ogc?.limite && !estado.uf;
@@ -288,7 +288,7 @@ function desenharDetalhe() {
   $('sobre-titulo').textContent = c.nome;
   const explica = estado.naoAchado || contado ? '' : EXPLICA[modo](c);
   $('sobre-corpo').replaceChildren(
-    c.licenca ? el('p', { className: 'licenca', textContent: c.licenca }) : '',
+    c.aviso ? el('p', { className: 'aviso', textContent: c.aviso }) : '',
     ...[c.descricao, explica, c.observacao].filter(Boolean).map((textContent) => el('p', { textContent })),
     el('dl', { className: 'ficha' }, ...linhas.flatMap(([t, v]) => [el('dt', { textContent: t }), el('dd', {}, v instanceof Node ? v : String(v))])),
     el('div', { className: 'acoes' },
