@@ -413,6 +413,7 @@ function enquadrar() {
 /* ---------- ações ---------- */
 
 function atualizar() {
+  sincronizarLimpar();
   sincronizarLista();
   desenharDetalhe();
   agendarMapa();
@@ -444,6 +445,23 @@ function ativar(id, abrirPainel) {
 function marcar(ids, sim) {
   for (const id of ids) estado.marcadas[sim ? 'add' : 'delete'](id);
   atualizar();
+}
+
+function sincronizarLimpar() {
+  $('limpar-filtros').disabled = !$('busca').value && !estado.uf;
+}
+
+// Só a busca, o estado e o município: as camadas marcadas têm o próprio botão.
+function limparFiltros() {
+  $('busca').value = '';
+  estado.texto = '';
+  escolherUF('');
+  desenharLista();
+  enquadrar();
+  atualizar();
+  avisar('Filtros limpos');
+  // No celular, pôr o foco na busca abriria o teclado.
+  if (matchMedia('(pointer:fine)').matches) $('busca').focus();
 }
 
 function escolherUF(sigla) {
@@ -500,7 +518,9 @@ function ligarEventos() {
     document.body.classList.remove('ver-painel');
     desenharLista();
     sincronizarLista();
+    sincronizarLimpar();
   });
+  $('limpar-filtros').addEventListener('click', limparFiltros);
   $('uf').addEventListener('change', (e) => { escolherUF(e.target.value); enquadrar(); atualizar(); });
   // Vale já na digitação: se só valesse ao sair do campo, o painel seria refeito no meio do clique em "Baixar", e o clique se perderia.
   const lerMunicipio = (texto) => {

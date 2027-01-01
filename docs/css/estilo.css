@@ -22,7 +22,9 @@ button:hover{background:var(--fundo)}
 .marca img{grid-row:1/3;align-self:center;width:auto;height:1.3044em}
 .marca h1{align-self:end;margin-top:-.19em;font:600 1em/1 "Barlow Condensed",Barlow,sans-serif}
 .marca p{color:var(--tinta-2);font-size:.2058em;line-height:1;margin:.78em 0 0 .21em}
-.filtros{flex:1 1 33rem;display:grid;grid-template-columns:minmax(12rem,1.6fr) minmax(9rem,1fr) minmax(10rem,1fr);gap:.75rem}
+.filtros{flex:1 1 33rem;display:grid;grid-template-columns:minmax(9rem,1.6fr) minmax(8rem,1fr) minmax(8rem,1fr) auto;gap:.75rem}
+#limpar-filtros{align-self:end;height:44px}
+#limpar-filtros:disabled{background:var(--fundo);color:var(--tinta-2);border-color:var(--linha);cursor:default}
 .campo span,.campo label{display:block;font-size:.875rem;font-weight:500;margin-bottom:.2rem}
 .campo input,.campo select{width:100%;height:44px;padding:0 .7rem;border:1px solid var(--tinta-2);border-radius:4px;background:var(--papel)}
 .campo input:disabled{background:var(--fundo);color:var(--tinta-2);border-color:var(--linha)}
@@ -108,13 +110,15 @@ textarea{width:100%;padding:.6rem;border:1px solid var(--linha);border-radius:4p
   html,body{height:auto}
   .marca{font-size:min(3.65rem,(100vw - 2.5rem)/6.07)}
   .filtros{grid-template-columns:1fr 1fr;flex-basis:100%}
-  .campo-busca{grid-column:1/-1}
+  .campo-busca,#limpar-filtros{grid-column:1/-1}
+  #limpar-filtros:disabled{display:none}
   main{display:block}
   .catalogo{overflow:visible;border:0}
   .painel{display:none;overflow:visible}
   .ver-painel .painel{display:flex}
   .ver-painel .catalogo{display:none}
   .moldura{flex:none;height:46vh;min-height:13rem}
+  body:has(#limpar-filtros:enabled) .moldura{height:calc(46vh - 3.5rem)}
   /* Na tela da camada, só o que serve a ela: o botão de baixar precisa caber sem rolar. */
   .ver-painel :is(.marca,.campo-busca,.selecao){display:none}
   .camada{scroll-margin:1rem 0 9rem}

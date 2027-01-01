@@ -7,7 +7,7 @@
 <meta name="description" content="Shapefiles oficiais para mapas ambientais, com recorte por estado e município e referência pronta em ABNT.">
 <link rel="icon" type="image/png" href="img/icone.png?n=4">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="css/estilo.css?v=f42e488574">
+<link rel="stylesheet" href="css/estilo.css?v=16a3aaceb7">
 </head>
 <body>
 <header class="topo">
@@ -24,6 +24,7 @@
     <label class="campo"><span>Município</span>
       <input id="municipio" list="lista-municipios" placeholder="Escolha o estado" autocomplete="off" disabled>
       <datalist id="lista-municipios"></datalist></label>
+    <button type="button" id="limpar-filtros" disabled>Limpar filtros</button>
   </form>
 </header>
 <main>
@@ -66,7 +67,7 @@
 <div id="recado" class="recado" role="status" hidden></div>
 <noscript>Esta página precisa de JavaScript para montar o catálogo.</noscript>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script type="importmap">{"imports":{"./js/nucleo.js":"./js/nucleo.js?v=f42e488574"}}</script>
-<script type="module" src="js/app.js?v=f42e488574"></script>
+<script type="importmap">{"imports":{"./js/nucleo.js":"./js/nucleo.js?v=16a3aaceb7"}}</script>
+<script type="module" src="js/app.js?v=16a3aaceb7"></script>
 </body>
 </html>
