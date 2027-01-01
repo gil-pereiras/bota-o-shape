@@ -30,7 +30,7 @@ button:hover{background:var(--fundo)}
 .campo input:disabled{background:var(--fundo);color:var(--tinta-2);border-color:var(--linha)}
 
 main{flex:1;min-height:0;display:grid;grid-template-columns:18rem minmax(0,1fr)}
-.catalogo{overflow-y:auto;border-right:1px solid var(--linha);padding-bottom:2rem}
+.catalogo{overflow-y:auto;border-right:1px solid var(--linha)}
 .kits{background:var(--fundo)}
 .kits div{display:flex;flex-wrap:wrap;gap:.4rem;padding:.1rem 1rem .9rem}
 .kits button{font-size:.925rem;padding:.3rem .7rem}
@@ -52,6 +52,13 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:18rem minmax(0,1fr)}
 .recolher::before{content:"";flex:none;width:8px;height:8px;margin:4px 3px 0;border:solid;border-width:2px 0 0 2px;transform:rotate(45deg)}
 .recolher:focus-visible{outline-offset:-3px}
 .tema summary{scroll-margin:.5rem 0}
+#lista .tema:last-child{border-bottom:0}
+/* Com mouse, as linhas dos temas encolhem em tela baixa, para a lista fechada caber sem barra de rolagem.
+   372px = topo, rodapé, barra das marcadas, contagem, bordas e os dois temas com nome em duas linhas. São 9 linhas simples. */
+@media (min-width:821px) and (pointer:fine){
+  .tema summary{min-height:clamp(30px,(100vh - 372px)/9,44px);padding-block:.1rem}
+  .contagem{padding-block:.35rem}
+}
 .camada{display:grid;grid-template-columns:40px 1fr;align-items:stretch}
 .camada:hover{background:var(--fundo)}
 .camada.ativa{background:var(--ativo)}
