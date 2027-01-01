@@ -36,6 +36,8 @@ td{vertical-align:top;border-bottom:1px solid #c9d3d6;padding:1.8mm 3mm 1.8mm 0}
 tr{break-inside:avoid}
 td:first-child{font-weight:500}
 .num{display:inline-block;width:5.4mm;height:5.4mm;border-radius:50%;background:#c2410c;color:#fff;font:600 9.5pt/5.4mm Barlow;text-align:center}
+.tela{position:relative}
+.tela .num{position:absolute;transform:translate(-50%,-50%);width:4mm;height:4mm;font-size:7.5pt;line-height:4mm;box-shadow:0 0 0 .35mm #fff}
 .passos{list-style:none;padding:0}
 .passos li{display:grid;grid-template-columns:8.5mm 1fr;margin:2mm 0}
 .aviso{margin:4mm 0;padding:3mm 4mm;background:#eef2f3;border-radius:4px;break-inside:avoid}
@@ -90,13 +92,13 @@ td:first-child{font-weight:500}
 
 <section id="s2">
   <h2>Seu primeiro download</h2>
-  <p>No computador, são cinco passos. O exemplo é o mapa de solos de Palmas, no Tocantins.</p>
-  <figure><img src="img/pc.jpg" alt="Tela principal da plataforma no computador, com os cinco passos numerados"></figure>
+  <p>No computador, são cinco passos. Os números na imagem mostram onde fica cada um.</p>
+  <figure><div class="tela"><img src="img/tela-inicial.png" alt="Tela principal da plataforma no computador, com os cinco passos numerados"><span class="num" style="left:70.6%;top:3.1%">1</span><span class="num" style="left:18.2%;top:79.4%">2</span><span class="num" style="left:60.8%;top:35.4%">3</span><span class="num" style="left:77.2%;top:86.3%">4</span><span class="num" style="left:90.8%;top:90.1%">5</span></div><figcaption>Nem toda camada aparece no mapa. Quando não há prévia, como nesta, o site avisa, e o download funciona do mesmo jeito.</figcaption></figure>
   <ol class="passos">
     <li><span class="num">1</span><span><strong>Escolha o lugar.</strong> Selecione o estado e depois digite ou escolha o município. Sem escolher nada, vale o Brasil inteiro.</span></li>
     <li><span class="num">2</span><span><strong>Abra um tema e clique no nome da camada.</strong> Se souber o que procura, digite na busca: “solos”, “rios”, “PRODES”, “Funai”.</span></li>
-    <li><span class="num">3</span><span><strong>Confira no mapa.</strong> A linha tracejada mostra a área que virá no arquivo.</span></li>
-    <li><span class="num">4</span><span><strong>Clique em “Baixar Shapefile”.</strong> Ao lado ficam os outros formatos, quando existem.</span></li>
+    <li><span class="num">3</span><span><strong>Confira no mapa.</strong> Com o município escolhido, uma linha tracejada mostra a área dele.</span></li>
+    <li><span class="num">4</span><span><strong>Clique em “Baixar”.</strong> Na maioria das camadas, o botão é “Baixar Shapefile”, com os outros formatos ao lado. Em algumas, ele mostra a data do arquivo, como na imagem.</span></li>
     <li><span class="num">5</span><span><strong>Leia “Sobre a camada”.</strong> Ali estão a descrição, a fonte, a escala, avisos de uso e a referência pronta.</span></li>
   </ol>
   <p>O arquivo costuma vir compactado em <strong>.zip</strong>. Para usar no QGIS, nem precisa descompactar: veja <a href="#s7">como abrir no QGIS</a>.</p>
