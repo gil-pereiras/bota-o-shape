@@ -79,7 +79,13 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:18rem minmax(0,1fr)}
 .nota:empty,.baixar:empty{display:none}
 .acoes{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}
 .acoes button{font-size:.925rem;border-color:var(--linha)}
-#sobre{width:min(36rem,calc(100% - 2rem))}
+#sobre,#email{width:min(36rem,calc(100% - 2rem))}
+#email p{margin-bottom:.8rem}
+#email .acoes{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.4rem}
+.botao{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .85rem;border:1px solid var(--tinta-2);border-radius:4px;font-weight:500;text-decoration:none}
+.botao:not(.primario){color:inherit}
+#email .primario{border-color:var(--mata)}
+#email .acoes button{min-height:44px;font-size:inherit;border-color:var(--tinta-2)}
 #sobre-corpo p{margin-bottom:.7rem}
 #sobre-corpo .aviso{padding:.6rem .8rem;border:1px solid;border-radius:4px;font-weight:600}
 .situacao-falha{color:var(--erro);font-weight:500}

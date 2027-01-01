@@ -7,7 +7,7 @@
 <meta name="description" content="Shapefiles oficiais para mapas ambientais, com recorte por estado e município e referência pronta em ABNT.">
 <link rel="icon" type="image/png" href="img/icone.png?n=4">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="css/estilo.css?v=16a3aaceb7">
+<link rel="stylesheet" href="css/estilo.css?v=e5e0a32549">
 </head>
 <body>
 <header class="topo">
@@ -57,17 +57,27 @@
   <div class="pacote-topo"><h2 id="sobre-titulo"></h2><button type="button" id="fechar-sobre">Fechar</button></div>
   <div id="sobre-corpo"></div>
 </dialog>
+<dialog id="email" aria-labelledby="email-titulo">
+  <div class="pacote-topo"><h2 id="email-titulo"></h2><button type="button" id="fechar-email">Fechar</button></div>
+  <p>Escreva abaixo e escolha como enviar para <strong id="email-para"></strong>.</p>
+  <label class="campo"><span>Mensagem</span><textarea id="email-texto" rows="7"></textarea></label>
+  <div class="acoes">
+    <a class="botao primario" id="email-gmail" target="_blank" rel="noopener">Abrir no Gmail</a>
+    <a class="botao" id="email-programa">Abrir no programa de e-mail</a>
+    <button type="button" id="email-copiar">Copiar mensagem</button>
+  </div>
+</dialog>
 <footer class="rodape">
   <div>
     <p>©<span id="ano-site">2027</span>! <strong>Bóta o Shape</strong>. Todos os direitos reservados. Os dados são dos órgãos de origem.</p>
     <p class="reportar"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15V2h10l-2.5 3.5L13 9H3"/></svg> <a id="reportar" href="mailto:gilvan.pereira@uft.edu.br?subject=Erro%20no%20B%C3%B3ta%20o%20Shape"><strong>Reportar erro</strong></a>.</p>
   </div>
-  <p>Idealizado por: <strong>Gil Pereira</strong>, acadêmico de Engenharia Ambiental da UFT. | Contato: <a href="mailto:gilvan.pereira@uft.edu.br">gilvan.pereira@uft.edu.br</a> | Projeto independente, sem vínculo oficial com a Universidade Federal do Tocantins (UFT). | Dados atualizados em: <time datetime="2027-01-01" data-v="aaffdea3dd">01/01/2027</time>.</p>
+  <p>Idealizado por: <strong>Gil Pereira</strong>, acadêmico de Engenharia Ambiental da UFT. | Contato: <a id="contato" href="mailto:gilvan.pereira@uft.edu.br">gilvan.pereira@uft.edu.br</a> | Projeto independente, sem vínculo oficial com a Universidade Federal do Tocantins (UFT). | Dados atualizados em: <time datetime="2027-01-01" data-v="aaffdea3dd">01/01/2027</time>.</p>
 </footer>
 <div id="recado" class="recado" role="status" hidden></div>
 <noscript>Esta página precisa de JavaScript para montar o catálogo.</noscript>
 <script src="vendor/leaflet/leaflet.js"></script>
-<script type="importmap">{"imports":{"./js/nucleo.js":"./js/nucleo.js?v=16a3aaceb7"}}</script>
-<script type="module" src="js/app.js?v=16a3aaceb7"></script>
+<script type="importmap">{"imports":{"./js/nucleo.js":"./js/nucleo.js?v=e5e0a32549"}}</script>
+<script type="module" src="js/app.js?v=e5e0a32549"></script>
 </body>
 </html>

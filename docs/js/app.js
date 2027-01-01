@@ -494,6 +494,30 @@ function abrirPacote() {
   $('pacote').showModal();
 }
 
+// O link "mailto:" não faz nada em computador sem programa de e-mail. Por isso a janela oferece também o Gmail e a cópia.
+const email = {};
+function abrirEmail(e, titulo, assunto, texto) {
+  e.preventDefault();
+  email.para = e.currentTarget.href.match(/^mailto:([^?]+)/)[1];
+  email.assunto = assunto;
+  $('email-titulo').textContent = titulo;
+  $('email-para').textContent = email.para;
+  $('email-texto').value = texto;
+  atualizarEmail();
+  $('email').showModal();
+  const campo = $('email-texto');
+  campo.focus();
+  const inicio = texto ? texto.indexOf('\n') + 1 : 0;
+  campo.setSelectionRange(inicio, inicio);
+}
+
+function atualizarEmail() {
+  const q = (s) => encodeURIComponent(s.replace(/\n/g, '\r\n'));
+  const assunto = q(email.assunto), corpo = q($('email-texto').value);
+  $('email-gmail').href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email.para)}&su=${assunto}&body=${corpo}`;
+  $('email-programa').href = `mailto:${email.para}?subject=${assunto}&body=${corpo}`;
+}
+
 let relogio;
 async function copiar(texto, recado) {
   try { await navigator.clipboard.writeText(texto); } catch { recado = 'O navegador bloqueou a cópia. Selecione o texto e copie manualmente.'; }
@@ -547,10 +571,11 @@ function ligarEventos() {
   $('fechar-pacote').addEventListener('click', () => $('pacote').close());
   $('fechar-sobre').addEventListener('click', () => $('sobre').close());
   for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
-  $('reportar').addEventListener('click', (e) => {
-    const corpo = `O que aconteceu:\r\n\r\n\r\nTela: ${location.href}`;
-    e.currentTarget.href = `${e.currentTarget.href.split('&body=')[0]}&body=${encodeURIComponent(corpo)}`;
-  });
+  $('reportar').addEventListener('click', (e) => abrirEmail(e, 'Reportar erro', 'Erro no Bóta o Shape', `O que aconteceu:\n\n\nTela: ${location.href}`));
+  $('contato').addEventListener('click', (e) => abrirEmail(e, 'Enviar mensagem', 'Contato pelo Bóta o Shape', ''));
+  $('email-texto').addEventListener('input', atualizarEmail);
+  $('fechar-email').addEventListener('click', () => $('email').close());
+  $('email-copiar').addEventListener('click', () => copiar(`Para: ${email.para}\nAssunto: ${email.assunto}\n\n${$('email-texto').value}`, 'Mensagem copiada'));
   $('copiar-refs').addEventListener('click', () => copiar($('pacote-refs').value, 'Referências copiadas'));
   mapa.on('moveend', agendarMapa);
   // A barra de seleção e a tela do celular mudam o tamanho do mapa sem redimensionar a janela.
