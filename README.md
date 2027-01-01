@@ -95,4 +95,4 @@ python3 scripts/verificar.py biomas
 
 ## Licenças
 
-Os dados pertencem aos órgãos de origem e seguem as licenças deles. O site inclui Leaflet (BSD 2-Clause) e a fonte Barlow (SIL OFL), com as licenças em `docs/vendor`.
+Os dados pertencem aos órgãos de origem e seguem as licenças deles. O logotipo (`docs/img/logo.svg`) foi desenhado do zero para o projeto. O site inclui Leaflet (BSD 2-Clause) e a fonte Barlow (SIL OFL), com as licenças em `docs/vendor`.

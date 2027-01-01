@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="23 2.5 371 393" width="371" height="393">
+<title>Bóta o Shape</title>
+<defs>
+<path id="a" d="M123.7 44L117.5 68.8C109 103 118 130 106 160C92 194 75 232 70 272C65 316 88 343 126 347C185 353 252 360 322 336L314 212C290 158 212 152 192 208C191 190 194.2 172.8 205.3 152.9L196 100Z"/>
+<path id="p" d="M-54 -22C-54 -46 50 -46 52 -20L52 0C52 20 42 32 36 54L-36 44C-50 40 -54 20 -54 -22Z"/>
+<g id="m"><use href="#p"/><rect x="-55" y="-49" width="30" height="66" rx="15"/><rect x="-28" y="-58" width="30" height="74" rx="15"/><rect x="-1" y="-55" width="29" height="70" rx="14.5"/><rect x="25" y="-44" width="27" height="58" rx="13.5"/></g>
+<clipPath id="c"><use href="#a"/></clipPath>
+<clipPath id="d"><use href="#a"/><use href="#p" transform="translate(180 82) rotate(14) scale(1.16)"/></clipPath>
+</defs>
+<g fill="none" stroke="#8cc3a0" stroke-width="10" stroke-linecap="round"><path d="M78 146C52 174 34 206 28 244"/><path d="M250 128C272 126 292 134 308 148"/><path d="M128 383C166 391 210 393 254 387"/></g>
+<g stroke="#17262b" stroke-width="20" stroke-linejoin="round" fill="#17262b"><use href="#a"/><use href="#m" transform="translate(180 82) rotate(14) scale(1.16)" stroke-width="17.24"/></g>
+<use href="#a" fill="#eeae7c"/>
+<g transform="translate(180 82) rotate(14) scale(1.16)"><use href="#m" fill="#eeae7c"/></g>
+<g clip-path="url(#c)">
+<path fill="#cf7c52" d="M56 296C100 330 150 326 196 312C250 322 300 312 336 292V372H56Z"/>
+<path fill="#cf7c52" d="M198 246C220 276 274 280 318 236V286C280 316 214 302 198 246Z"/>
+<path fill="#cf7c52" d="M214 130C186 160 178 182 179 206C180 238 168 262 146 284C180 274 194 246 192 208L216 150Z"/>
+<path fill="#f8d3ab" d="M222 204C234 186 262 182 278 196C270 203 242 204 230 216C221 221 216 213 222 204Z"/>
+<path fill="#f8d3ab" d="M118 190C102 214 92 242 91 268C91 277 102 277 104 268C108 242 117 218 129 197C133 188 124 182 118 190Z"/>
+</g>
+<g clip-path="url(#d)"><path fill="#cf7c52" d="M104 108C140 136 196 142 250 92V150C222 172 196 176 172 164C146 152 120 134 104 108Z"/></g>
+<path d="M192 208C195 238 182 264 158 284" fill="none" stroke="#17262b" stroke-width="9" stroke-linecap="round"/>
+<g transform="translate(180 82) rotate(14) scale(1.16)">
+<g stroke="#17262b" stroke-width="6.5" stroke-linecap="round" fill="none"><path d="M-27 -34V4M0 -39V6M26.500 -33V12"/></g>
+<path d="M-58 8C-60 -8 -44 -9 -32 -5L10 1C32 4 32 33 10 34L-28 33C-48 32 -57 24 -58 8Z" fill="#eeae7c" stroke="#17262b" stroke-width="7.5" stroke-linejoin="round"/>
+<path d="M0 9L13 11" stroke="#f8d3ab" stroke-width="6.5" stroke-linecap="round"/>
+<path d="M-41 -33V-26M-14 -42V-34M13 -39V-31M38 -29V-22" stroke="#f8d3ab" stroke-width="7" stroke-linecap="round"/>
+</g>
+<g stroke="#17262b" stroke-width="10" stroke-linejoin="round">
+<path fill="#1d5c38" d="M314 192C338 184 364 190 384 206C390 252 390 300 384 344C364 358 340 364 318 360C328 306 328 244 314 192Z"/>
+<path fill="#2f7a4f" d="M298 198C292 184 320 177 330 190C350 240 350 312 333 358C325 372 300 370 302 355C316 306 316 246 298 198Z"/></g>
+</svg>
