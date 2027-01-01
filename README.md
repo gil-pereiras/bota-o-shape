@@ -88,6 +88,7 @@ python3 scripts/verificar.py biomas
 - Os servidores da Funai e do Serviço Geológico (`opendata.sgb.gov.br`) enviam o certificado incompleto. Navegadores costumam contornar isso; os scripts, não. Para testá-los, baixe o certificado intermediário no endereço "CA Issuers" do próprio certificado, confira com `openssl verify`, junte ao arquivo de certificados do sistema e aponte `SSL_CERT_FILE` para o resultado. Nunca desligue a verificação.
 - O SGB mostra no mapa a suscetibilidade a deslizamento e inundação, mas não libera o download pelo serviço (30/12/2026). Por isso a camada leva à carta de cada município.
 - As áreas de risco geológico do SGB têm licença CC BY-NC 4.0, que não permite uso comercial. O campo `aviso` do catálogo mostra isso em destaque em “Sobre a camada”; `licenca` entra na ficha.
+- O SGB não informa a licença dos poços (SIAGAS) nem das bacias suscetíveis a enxurrada e a corrida de massa (conferido em 01/01/2027). As três levam `aviso`.
 - Aquíferos, infiltração e vulnerabilidade do Tocantins têm licença CC BY 4.0 (conferido em 01/01/2027). A ficha própria da vulnerabilidade (840) não abre; a licença vem do mapa completo do SGB (841), que inclui a camada.
 
 - O Geoportal da SEPLAN-TO está suspenso por um incidente de segurança (aviso visto em 30/12/2026). As camadas `ucs-to-100mil` e `massas-dagua-to` ficam sem download até ele voltar. O `verificar.py` avisa quando isso acontecer; confira também em um computador no Brasil.

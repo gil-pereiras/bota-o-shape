@@ -739,6 +739,7 @@
    "geometria": "ponto",
    "cor": "#1c6e8c",
    "descricao": "Poços tubulares, poços de monitoramento e fontes naturais, com nível da água, vazão e link para a ficha de cada um.",
+   "aviso": "Licença não informada pelo SGB. Para trabalho pago, como consultoria, confirme o uso com o SGB antes.",
    "pagina": "https://opendata.sgb.gov.br/catalogue/#/dataset/676",
    "ogc": {
     "base": "https://opendata.sgb.gov.br/geoserver/ows",
@@ -1077,6 +1078,7 @@
    "geometria": "poligono",
    "cor": "#3f6fb0",
    "descricao": "Bacias onde a água pode subir de repente e com força, nos municípios já mapeados.",
+   "aviso": "Licença não informada pelo SGB. Para trabalho pago, como consultoria, confirme o uso com o SGB antes.",
    "pagina": "https://opendata.sgb.gov.br/catalogue/#/dataset/662",
    "ogc": {
     "base": "https://opendata.sgb.gov.br/geoserver/ows",
@@ -1109,6 +1111,7 @@
    "geometria": "poligono",
    "cor": "#7a4a32",
    "descricao": "Bacias onde lama, pedras e troncos podem descer a encosta, nos municípios já mapeados.",
+   "aviso": "Licença não informada pelo SGB. Para trabalho pago, como consultoria, confirme o uso com o SGB antes.",
    "pagina": "https://opendata.sgb.gov.br/catalogue/#/dataset/661",
    "ogc": {
     "base": "https://opendata.sgb.gov.br/geoserver/ows",
