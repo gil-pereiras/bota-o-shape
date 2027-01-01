@@ -16,6 +16,7 @@ const site = 'https://gil-pereiras.github.io/bota-o-shape/';
   const { referencia } = await import(path.join(raiz, 'docs/js/nucleo.js'));
   const usadas = [...new Set(cat.camadas.map((c) => c.fonte))];
   const solos = cat.camadas.find((c) => c.id === 'pedologia');
+  const ref = referencia(solos, cat.fontes[solos.fonte]);
   const capitulos = [...modelo.matchAll(/<section id="(s\d+)"[^>]*>\s*<h2>(.*?)<\/h2>/g)].map(([, id, titulo]) => ({ id, titulo }));
   const valores = {
     SITE: site, SITE_CURTO: site.replace(/^https:\/\/|\/$/g, ''),
@@ -27,7 +28,7 @@ const site = 'https://gil-pereiras.github.io/bota-o-shape/';
       return `<tr><td>${t.nome}</td><td>${cs.length}</td><td>${cs.slice(0, 4).map((c) => c.nome).join('; ')}</td></tr>`;
     }).join(''),
     LISTA_FONTES: usadas.map((f) => `${cat.fontes[f].nome} (${cat.fontes[f].sigla})`).sort((a, b) => a.localeCompare(b, 'pt-BR')).join('; ') + '.',
-    REFERENCIA: referencia(solos, cat.fontes[solos.fonte]),
+    REFERENCIA: ref, ANO: new Date().getFullYear(), ACESSO: ref.match(/Acesso em: (.*)\.$/)[1],
   };
   const b = await chromium.launch();
   const p = await b.newPage();

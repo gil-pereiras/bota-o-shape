@@ -40,9 +40,10 @@ td:first-child{font-weight:500}
 .passos li{display:grid;grid-template-columns:8.5mm 1fr;margin:2mm 0}
 .aviso{margin:4mm 0;padding:3mm 4mm;background:#eef2f3;border-radius:4px;break-inside:avoid}
 .capa{height:255mm;display:flex;flex-direction:column;justify-content:center}
-.capa img{height:58mm;align-self:flex-start;margin-left:-2mm}
+.capa img{height:58mm;align-self:flex-start}
 .capa h1{font:600 66pt/1 "Barlow Condensed";margin-top:7mm}
-.capa .frase{font-size:15pt;color:#4d5f64;margin-top:2mm}
+/* Mesma proporção do topo do site (.2058 do nome, recuo de .21): a frase começa no "B" e termina no "e". */
+.capa .frase{font-size:13.58pt;line-height:1;color:#4d5f64;margin:3mm 0 0 .21em;white-space:nowrap}
 .capa .tipo{font:600 27pt/1.1 "Barlow Condensed";color:#1d5c38;margin-top:20mm}
 .capa .pe{margin-top:3mm;color:#4d5f64}
 .sumario{list-style:none;padding:0;font-size:12pt}
@@ -172,6 +173,7 @@ td:first-child{font-weight:500}
     <tr><td>GeoTIFF</td><td>Imagem com posição no mapa, usada em altitude, declividade e MapBiomas.</td></tr>
     <tr><td>.tar</td><td>Pacote compactado da FBDS. No Windows 11, abre com dois cliques; no Windows 10, use o 7-Zip.</td></tr>
   </table>
+  <div class="aviso"><strong>Escala importa.</strong> Uma camada de 1:1.000.000 serve para um mapa do estado, mas é grosseira demais para uma propriedade. Veja a escala em “Sobre a camada” antes de tirar conclusões. Para licenciamento, confirme a informação com o órgão responsável e em campo.</div>
 </section>
 
 <section id="s7">
@@ -208,11 +210,17 @@ td:first-child{font-weight:500}
 
 <section id="s9">
   <h2>Como citar e respeitar as licenças</h2>
-  <p>Os dados pertencem às instituições que os produziram. Em trabalhos acadêmicos, relatórios e mapas, cite sempre a instituição de origem, e não o Bóta o Shape.</p>
+  <p>Os dados pertencem às instituições que os produziram. Em trabalhos acadêmicos, relatórios e mapas, cite sempre a instituição de origem. Se usou a plataforma, cite-a também.</p>
   <h3>A referência já vem pronta</h3>
   <p>Em “Sobre a camada”, clique em <strong>Copiar referência ABNT</strong>. Para várias camadas, use <strong>Copiar referências</strong> na janela das marcadas. O texto sai assim:</p>
   <p class="ref">{{REFERENCIA}}</p>
-  <p>No mapa, coloque também a fonte na legenda ou no rodapé. Por exemplo: “Fonte dos dados: IBGE. Elaboração: seu nome, ano”. Confira sempre as normas da sua instituição.</p>
+  <h3>Usou o Bóta o Shape? Cite também</h3>
+  <p>A referência principal é a de quem produziu o dado. Mas, se a plataforma ajudou você a encontrar e baixar as camadas, vale citá-la no trabalho. Isso mostra como você chegou aos dados e ajuda outros colegas a conhecê-la. Sugestão de referência:</p>
+  <p class="ref">PEREIRA, Gil. <strong>Bóta o Shape</strong>: shapefiles oficiais para mapas ambientais do Brasil. [<em>S. l.</em>], {{ANO}}. Disponível em: {{SITE}}. Acesso em: {{ACESSO}}.</p>
+  <p>Troque a data de acesso pelo dia em que você usou o site. Na metodologia, pode ficar assim:</p>
+  <p class="ref">As camadas de solos e de municípios são do IBGE e foram obtidas por meio da plataforma Bóta o Shape (Pereira, {{ANO}}).</p>
+  <h3>No mapa</h3>
+  <p>Coloque a fonte na legenda ou no rodapé. Por exemplo: “Fonte dos dados: IBGE. Elaboração: seu nome, ano”. Confira sempre as normas da sua universidade.</p>
   <h3>Cada camada tem a sua regra</h3>
   <ul>
     <li><strong>Áreas de risco geológico (SGB):</strong> a licença não permite uso comercial. Serve para estudo e pesquisa, mas não para trabalho pago sem autorização do SGB.</li>
@@ -220,7 +228,6 @@ td:first-child{font-weight:500}
     <li><strong>Aquíferos, infiltração e vulnerabilidade dos aquíferos do Tocantins (SGB):</strong> uso livre, inclusive comercial, desde que citada a fonte.</li>
   </ul>
   <p>Nas demais, vale o que diz a página da instituição, que você abre pelo link da fonte em “Sobre a camada”.</p>
-  <div class="aviso"><strong>Escala importa.</strong> Uma camada de 1:1.000.000 serve para um mapa do estado, mas é grosseira demais para uma propriedade. Veja a escala em “Sobre a camada” antes de tirar conclusões. Para licenciamento, confirme a informação com o órgão responsável e em campo.</div>
 </section>
 
 <section id="s10">
@@ -234,7 +241,7 @@ td:first-child{font-weight:500}
   <div class="duvida"><h3>Os acentos apareceram trocados no QGIS.</h3><p>Clique com o botão direito na camada, abra <strong>Propriedades &gt; Fonte</strong> e mude a codificação da fonte de dados para UTF-8 ou ISO-8859-1.</p></div>
   <div class="duvida"><h3>Duas camadas não se encaixam.</h3><p>Em geral, uma delas está com o sistema de coordenadas errado. Veja em <strong>Propriedades &gt; Fonte</strong>. Pequenas diferenças entre camadas de escalas diferentes são normais.</p></div>
   <div class="duvida"><h3>Os dados estão atualizados?</h3><p>A data no rodapé é a da última atualização do catálogo da plataforma. A idade de cada base varia: veja a descrição e a página da fonte.</p></div>
-  <div class="duvida"><h3>Posso usar no TCC ou em um trabalho pago?</h3><p>No TCC, em geral pode, citando a fonte. Em trabalho pago, confira antes a <a href="#s9">licença da camada</a>.</p></div>
+  <div class="duvida"><h3>Posso usar no TCC ou em um trabalho pago?</h3><p>No TCC, em geral pode, <a href="#s9">citando a fonte e a plataforma</a>. Em trabalho pago, confira antes a licença da camada.</p></div>
   <div class="duvida"><h3>A camada não aparece no mapa. Ela está com defeito?</h3><p>Nem sempre. Algumas só aparecem com o mapa mais próximo, e outras não têm prévia porque o órgão não oferece. Leia o aviso sobre o mapa, se houver, e tente baixar mesmo assim.</p></div>
   <div class="duvida"><h3>Preciso do QGIS?</h3><p>Para montar o mapa, você precisa de um programa que leia shapefile. O QGIS é gratuito, mas outros também servem. Para só olhar o lugar, o KML abre no Google Earth.</p></div>
   <div class="duvida"><h3>O site parece diferente do que mostra este guia.</h3><p>A plataforma continua recebendo melhorias. Se você já tinha a página aberta, recarregue com Ctrl + F5 para ver a versão mais nova.</p></div>
