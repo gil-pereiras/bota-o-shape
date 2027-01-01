@@ -79,6 +79,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:18rem minmax(0,1fr)}
 .acoes button{font-size:.925rem;border-color:var(--linha)}
 #sobre{width:min(36rem,calc(100% - 2rem))}
 #sobre-corpo p{margin-bottom:.7rem}
+#sobre-corpo .licenca{padding:.6rem .8rem;border:1px solid;border-radius:4px;font-weight:600}
 .situacao-falha{color:var(--erro);font-weight:500}
 .situacao-nao_testado{color:var(--alerta)}
 .voltar,.ver,.dica{display:none}

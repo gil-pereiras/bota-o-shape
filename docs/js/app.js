@@ -288,6 +288,7 @@ function desenharDetalhe() {
   $('sobre-titulo').textContent = c.nome;
   const explica = estado.naoAchado || contado ? '' : EXPLICA[modo](c);
   $('sobre-corpo').replaceChildren(
+    c.licenca ? el('p', { className: 'licenca', textContent: c.licenca }) : '',
     ...[c.descricao, explica, c.observacao].filter(Boolean).map((textContent) => el('p', { textContent })),
     el('dl', { className: 'ficha' }, ...linhas.flatMap(([t, v]) => [el('dt', { textContent: t }), el('dd', {}, v instanceof Node ? v : String(v))])),
     el('div', { className: 'acoes' },

@@ -1165,7 +1165,8 @@
     "CPRM",
     "defesa civil"
    ],
-   "observacao": "Licença CC BY-NC 4.0: o uso comercial depende de autorização do SGB. Só entram áreas com moradores, levantadas com a Defesa Civil."
+   "licenca": "Uso não comercial. Serve para estudo e pesquisa, com citação da fonte. Para trabalho pago, como consultoria, peça autorização ao SGB (licença CC BY-NC 4.0).",
+   "observacao": "Só entram áreas com moradores, levantadas com a Defesa Civil."
   },
   {
    "id": "vegetacao",
