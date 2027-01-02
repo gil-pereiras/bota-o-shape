@@ -1,5 +1,7 @@
 # Bóta o Shape
 
+**Site: https://gil-pereiras.github.io/bota-o-shape/**
+
 Catálogo dos shapefiles oficiais mais usados em mapas ambientais no Brasil, para consultores e estudantes. A pessoa escolhe o estado ou o município, vê a camada no mapa, baixa o arquivo já recortado e copia a referência em ABNT.
 
 Cada botão de download aponta para o servidor do órgão responsável (IBGE, ANA, MMA, ICMBio, INPE, Iphan, Funai, ANM, Ibama, Embrapa, MapBiomas, FBDS, CIGMA e Governo do Tocantins), então o arquivo é sempre o que está publicado lá. A única cópia guardada aqui é `docs/dados/ucs_naturatins.zip`, um recorte do cadastro nacional do MMA com as UCs geridas pelo Naturatins.
@@ -100,9 +102,10 @@ Precisa do Playwright com Chromium e do `pdftotext`. Aumente o `?n=` do link em 
 - Os servidores da Funai e do Serviço Geológico (`opendata.sgb.gov.br`) enviam o certificado incompleto. Navegadores costumam contornar isso; os scripts, não. Para testá-los, baixe o certificado intermediário no endereço "CA Issuers" do próprio certificado, confira com `openssl verify`, junte ao arquivo de certificados do sistema e aponte `SSL_CERT_FILE` para o resultado. Nunca desligue a verificação.
 - O SGB mostra no mapa a suscetibilidade a deslizamento e inundação, mas não libera o download pelo serviço (30/12/2026). Por isso a camada leva à carta de cada município.
 - As áreas de risco geológico do SGB têm licença CC BY-NC 4.0, que não permite uso comercial. O campo `aviso` do catálogo mostra isso em destaque em “Sobre a camada”; `licenca` entra na ficha.
-- O SGB não informa a licença dos poços (SIAGAS) nem das bacias suscetíveis a enxurrada e a corrida de massa (conferido em 01/01/2027). As três levam `aviso`.
+- O SGB não informa a licença dos poços (SIAGAS), das bacias suscetíveis a enxurrada e a corrida de massa (conferido em 01/01/2027) nem da geologia do Tocantins (02/01/2027). As quatro levam `aviso`.
+- Erodibilidade e água disponível nos solos, da Embrapa, têm licença CC BY-NC, que não permite uso comercial (conferido em 02/01/2027). Levam `aviso`. Ocorrências minerais está como domínio público no catálogo do SGB.
+- O arquivo de estações da ANA vem do Brasil inteiro, sem prévia no mapa, e inclui estações desativadas.
 - Aquíferos, infiltração e vulnerabilidade do Tocantins têm licença CC BY 4.0 (conferido em 01/01/2027). A ficha própria da vulnerabilidade (840) não abre; a licença vem do mapa completo do SGB (841), que inclui a camada.
-
 - O Geoportal da SEPLAN-TO está suspenso por um incidente de segurança (aviso visto em 30/12/2026). As camadas `ucs-to-100mil` e `massas-dagua-to` ficam sem download até ele voltar. O `verificar.py` avisa quando isso acontecer; confira também em um computador no Brasil.
 
 ## Licenças
