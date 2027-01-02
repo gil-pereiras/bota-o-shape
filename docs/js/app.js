@@ -646,3 +646,11 @@ iniciar().catch((e) => {
   console.error(e);
   $('contagem').textContent = 'Não foi possível carregar o catálogo. Recarregue a página.';
 });
+
+// Conta a visita no GoatCounter. Vai só o endereço do site: nem o lugar, nem as camadas escolhidas.
+// Se o serviço cair ou for bloqueado, a página segue normal. Cópias locais e navegadores automáticos não contam.
+if (location.hostname === 'gil-pereiras.github.io' && !navigator.webdriver) {
+  const visita = new Image();
+  visita.referrerPolicy = 'origin';
+  visita.src = `https://botaoshape.goatcounter.com/count?p=/bota-o-shape/&rnd=${Math.random().toString(36).slice(2)}`;
+}

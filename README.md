@@ -90,6 +90,10 @@ node scripts/guia/gerar.js
 
 Precisa do Playwright com Chromium e do `pdftotext`. Aumente o `?n=` do link em `docs/index.html`, para o navegador não abrir o PDF antigo.
 
+## Contador de visitas
+
+O fim de `docs/js/app.js` avisa o GoatCounter (`botaoshape.goatcounter.com`) quando a página abre. Não usa cookies nem programa de terceiros: é um pedido de imagem só com o endereço do site, sem estado, município ou camadas. O painel pede a senha do Gil.
+
 ## Limites conhecidos
 
 - O recorte por retângulo traz feições vizinhas. O corte exato é feito no QGIS.
