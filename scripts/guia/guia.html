@@ -82,7 +82,7 @@ td:first-child{font-weight:500}
   <h3>De onde vêm os arquivos</h3>
   <p>A plataforma não é dona dos dados. Na maioria das camadas, o botão de baixar busca o arquivo direto no servidor da instituição que o produziu, como IBGE, INPE ou ANA. Isso tem duas consequências:</p>
   <ul>
-    <li>você recebe o dado como a instituição o publica (só na camada de piscicultura o site deixa de fora as colunas com dados de pessoas);</li>
+    <li>você recebe o dado como a instituição o publica (só nas camadas de piscicultura e de ocorrências minerais o site deixa de fora as colunas com dados ou nomes de pessoas);</li>
     <li>se o servidor da instituição estiver fora do ar, o download também falha.</li>
   </ul>
   <h3>Para quem serve</h3>
@@ -171,7 +171,7 @@ td:first-child{font-weight:500}
     <tr><td>GeoJSON</td><td>Um arquivo só, bom para o QGIS e para mapas na internet. Use se o shapefile falhar.</td></tr>
     <tr><td>KML</td><td>Para ver no Google Earth.</td></tr>
     <tr><td>CSV</td><td>A tabela de informações, para abrir em planilha.</td></tr>
-    <tr><td>GeoPackage</td><td>Formato moderno, usado nas bacias da ANA. Abre direto no QGIS.</td></tr>
+    <tr><td>GeoPackage</td><td>Formato moderno, usado nas bacias e nas estações da ANA. Abre direto no QGIS.</td></tr>
     <tr><td>GeoTIFF</td><td>Imagem com posição no mapa, usada em altitude, declividade e MapBiomas.</td></tr>
     <tr><td>.tar</td><td>Pacote compactado da FBDS. No Windows 11, abre com dois cliques; no Windows 10, use o 7-Zip.</td></tr>
   </table>
@@ -210,6 +210,28 @@ td:first-child{font-weight:500}
   <p>{{LISTA_FONTES}}</p>
 </section>
 
+<section id="s14">
+  <h2>Outras fontes úteis</h2>
+  <p>Nem tudo de que um trabalho precisa vem em shapefile. Estas fontes são públicas e gratuitas e completam o que você baixa aqui.</p>
+  <table>
+    <tr><th style="width:44mm">Fonte</th><th>Para que serve</th><th style="width:62mm">Como usar com a plataforma</th></tr>
+    <tr><td><a href="https://www.snirh.gov.br/hidroweb/">HidroWeb (ANA)</a></td><td>Séries de chuva, nível e vazão dos rios, qualidade da água e sedimentos.</td><td>Baixe a camada <strong>Estações de chuva e de rios</strong>, escolha a estação e busque pelo código dela.</td></tr>
+    <tr><td><a href="https://sidra.ibge.gov.br/">SIDRA (IBGE)</a></td><td>Tabelas de população, agricultura, pecuária e economia, por município.</td><td>Junte a tabela à camada <strong>Municípios</strong>, como mostrado abaixo.</td></tr>
+    <tr><td><a href="https://power.larc.nasa.gov/">NASA POWER</a></td><td>Radiação solar, temperatura, chuva, umidade e vento para qualquer ponto do mundo. São estimativas de satélite e de modelos, não medições de estação.</td><td>Informe as coordenadas do centro da sua área de estudo.</td></tr>
+    <tr><td><a href="https://geosgb.sgb.gov.br/">GeoSGB (SGB)</a></td><td>Mapas geológicos, geoquímica, geofísica e recursos minerais.</td><td>Procure ali mapas mais detalhados do que as camadas de geologia daqui.</td></tr>
+    <tr><td><a href="https://www.embrapa.br/pronasolos">PronaSolos (Embrapa e parceiros)</a></td><td>Levantamentos de solos do Brasil, alguns bem detalhados.</td><td>Veja se existe um levantamento para a sua região antes de usar a camada <strong>Solos</strong>.</td></tr>
+  </table>
+  <h3>Juntar uma tabela do SIDRA ao mapa</h3>
+  <ol>
+    <li>No SIDRA, monte a tabela por município, marque <strong>Exibir códigos de territórios</strong> e baixe. O código do município tem 7 números.</li>
+    <li>Abra o arquivo em uma planilha. Deixe uma só linha de títulos no topo, apague textos e notas que sobrarem e salve em CSV.</li>
+    <li>Na plataforma, baixe a camada <strong>Municípios</strong> do seu estado. Abra a camada e a tabela no QGIS.</li>
+    <li>Dê dois cliques na camada de municípios, abra <strong>Uniões</strong> e clique no sinal de mais.</li>
+    <li>Em camada de união, escolha a tabela e a coluna do código. Em <strong>Campo alvo</strong>, escolha <strong>cd_mun</strong>.</li>
+    <li>Confirme. As colunas do SIDRA passam a aparecer na tabela dos municípios e já servem para colorir o mapa.</li>
+  </ol>
+</section>
+
 <section id="s9">
   <h2>Como citar e respeitar as licenças</h2>
   <p>Os dados pertencem às instituições que os produziram. Em trabalhos acadêmicos, relatórios e mapas, cite sempre a instituição de origem. Se usou a plataforma, cite-a também.</p>
@@ -226,8 +248,10 @@ td:first-child{font-weight:500}
   <h3>Cada camada tem a sua regra</h3>
   <ul>
     <li><strong>Áreas de risco geológico (SGB):</strong> a licença não permite uso comercial. Serve para estudo e pesquisa, mas não para trabalho pago sem autorização do SGB.</li>
-    <li><strong>Poços (SIAGAS), bacias suscetíveis a enxurrada e a corrida de massa (SGB):</strong> a instituição não informa a licença. Consulte o SGB antes de usar em trabalho pago ou de redistribuir.</li>
+    <li><strong>Erodibilidade e água disponível nos solos (Embrapa):</strong> a mesma regra. Para trabalho pago, peça autorização à Embrapa.</li>
+    <li><strong>Poços (SIAGAS), geologia do Tocantins, bacias suscetíveis a enxurrada e a corrida de massa (SGB):</strong> a instituição não informa a licença. Consulte o SGB antes de usar em trabalho pago ou de redistribuir.</li>
     <li><strong>Aquíferos, infiltração e vulnerabilidade dos aquíferos do Tocantins (SGB):</strong> uso livre, inclusive comercial, desde que citada a fonte.</li>
+    <li><strong>Ocorrências minerais (SGB):</strong> domínio público, segundo o SGB. Cite a fonte mesmo assim.</li>
   </ul>
   <p>Nas demais, vale o que diz a página da instituição, que você abre pelo link da fonte em “Sobre a camada”.</p>
 </section>

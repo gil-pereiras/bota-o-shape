@@ -764,6 +764,36 @@
    "observacao": "O cadastro não tem todos os poços que existem. Níveis e vazões podem vir em branco (asteriscos no Shapefile): confira a ficha, no campo “url”."
   },
   {
+   "id": "estacoes-hidro",
+   "nome": "Estações de chuva e de rios (ANA)",
+   "tema": "agua",
+   "fonte": "ana",
+   "geometria": "ponto",
+   "cor": "#2b7bba",
+   "descricao": "Onde ficam as estações que medem chuva, nível e vazão dos rios, com código, rio, município e responsável.",
+   "pagina": "https://metadados.snirh.gov.br/geonetwork/srv/api/records/f85dbf06-a869-414c-afc5-bb01869e9156",
+   "arquivos": [
+    {
+     "rotulo": "Estações do Brasil",
+     "url": "https://metadados.snirh.gov.br/files/f85dbf06-a869-414c-afc5-bb01869e9156/geoft_estacao_hidrometeorologica.gpkg"
+    }
+   ],
+   "ano": 2025,
+   "formato": "GeoPackage",
+   "tags": [
+    "chuva",
+    "vazão",
+    "pluviométrica",
+    "fluviométrica",
+    "HidroWeb",
+    "nível do rio",
+    "qualidade da água",
+    "precipitação",
+    "hidrologia"
+   ],
+   "observacao": "Arquivo nacional (22 MB), em GeoPackage (.gpkg). Inclui estações desativadas: filtre pelo campo “Operando”. As medições não vêm aqui: copie o “CodigoEstacao” e busque a série no HidroWeb, da ANA."
+  },
+  {
    "id": "pedologia",
    "nome": "Solos",
    "tema": "fisico",
@@ -784,6 +814,64 @@
     "latossolo",
     "erosão"
    ]
+  },
+  {
+   "id": "erodibilidade",
+   "nome": "Erodibilidade dos solos (fator K)",
+   "tema": "fisico",
+   "fonte": "embrapa",
+   "geometria": "poligono",
+   "cor": "#c98a3a",
+   "descricao": "Facilidade com que cada solo sofre erosão, com a classe e o fator K usado na equação de perda de solo (USLE).",
+   "aviso": "Uso não comercial. Serve para estudo e pesquisa, com citação da fonte. Para trabalho pago, como consultoria, peça autorização à Embrapa (licença CC BY-NC).",
+   "pagina": "https://geoinfo.dados.embrapa.br/catalogue/#/dataset/6340",
+   "ogc": {
+    "base": "https://geoinfo.dados.embrapa.br/geoserver/ows",
+    "camada": "geonode:bra_erodibilidade_2024_sirgas2000",
+    "exigeUF": true,
+    "coresOficiais": true
+   },
+   "ano": 2024,
+   "escala": "1:500.000",
+   "pesado": true,
+   "tags": [
+    "erosão",
+    "fator K",
+    "USLE",
+    "RUSLE",
+    "perda de solo",
+    "solo"
+   ],
+   "observacao": "O valor está em “fator_k_um” e a classe em “erod_um”. No mapa, do verde (muito baixa) ao vermelho (muito alta). Arquivo grande: cerca de 30 MB para o Tocantins."
+  },
+  {
+   "id": "agua-disponivel",
+   "nome": "Água disponível nos solos",
+   "tema": "fisico",
+   "fonte": "embrapa",
+   "geometria": "poligono",
+   "cor": "#3a8fb0",
+   "descricao": "Quanta água cada solo consegue guardar para as plantas. Serve para irrigação e balanço hídrico.",
+   "aviso": "Uso não comercial. Serve para estudo e pesquisa, com citação da fonte. Para trabalho pago, como consultoria, peça autorização à Embrapa (licença CC BY-NC).",
+   "pagina": "https://geoinfo.dados.embrapa.br/catalogue/#/dataset/1816",
+   "ogc": {
+    "base": "https://geoinfo.dados.embrapa.br/geoserver/ows",
+    "camada": "geonode:adbrasil",
+    "exigeUF": true,
+    "coresOficiais": true
+   },
+   "ano": 2022,
+   "escala": "1:500.000",
+   "pesado": true,
+   "tags": [
+    "água no solo",
+    "irrigação",
+    "balanço hídrico",
+    "ZARC",
+    "agricultura",
+    "solo"
+   ],
+   "observacao": "O valor está em “ad_um”, em milímetros de água por centímetro de solo. No mapa, do cinza (pouca) ao azul (muita). Arquivo grande: cerca de 45 MB para o Tocantins."
   },
   {
    "id": "geologia",
@@ -824,6 +912,58 @@
     "estrutural",
     "lineamento"
    ]
+  },
+  {
+   "id": "ocorrencias-minerais",
+   "nome": "Ocorrências minerais",
+   "tema": "fisico",
+   "fonte": "sgb",
+   "geometria": "ponto",
+   "cor": "#8a5a9e",
+   "descricao": "Pontos onde o SGB registrou ouro, calcário, argila e outras substâncias, do simples indício ao depósito.",
+   "licenca": "Domínio público, segundo o SGB",
+   "pagina": "https://opendata.sgb.gov.br/catalogue/#/dataset/141",
+   "ogc": {
+    "base": "https://opendata.sgb.gov.br/geoserver/ows",
+    "camada": "p3m:vw_cprm_ocorr_min",
+    "uf": {
+     "campo": "uf",
+     "modo": "igual"
+    },
+    "campos": [
+     "id",
+     "toponimia",
+     "uf",
+     "provincia",
+     "importancia",
+     "status_econ",
+     "substancias",
+     "classes_utilitarias",
+     "situ_mina",
+     "situ_garimpo",
+     "rochas_hosp",
+     "rochas_encaix",
+     "morfologia",
+     "textura",
+     "tp_alteracao",
+     "data_cadastro",
+     "projeto",
+     "geom"
+    ]
+   },
+   "ano": 2024,
+   "tags": [
+    "minério",
+    "mineral",
+    "ouro",
+    "calcário",
+    "recursos minerais",
+    "garimpo",
+    "mineração",
+    "GeoSGB",
+    "CPRM"
+   ],
+   "observacao": "Não é autorização para minerar: para isso, veja “Processos minerários”. A falta de pontos não quer dizer que não haja minério."
   },
   {
    "id": "geomorfologia",
@@ -2746,6 +2886,35 @@
     "neossolo"
    ],
    "observacao": "Boa para mapas do estado inteiro. Para município ou bacia, use a camada “Solos”, em Meio físico: é mais detalhada (1:250.000)."
+  },
+  {
+   "id": "geologia-to",
+   "nome": "Geologia do Tocantins (1:500.000)",
+   "tema": "tocantins",
+   "estado": "TO",
+   "fonte": "sgb",
+   "geometria": "poligono",
+   "cor": "#b0507a",
+   "descricao": "Mapa geológico do estado, com nome, idade e tipos de rocha de cada unidade.",
+   "aviso": "Licença não informada pelo SGB. Para trabalho pago, como consultoria, confirme o uso com o SGB antes.",
+   "pagina": "https://rigeo.sgb.gov.br/handle/doc/22530",
+   "ogc": {
+    "base": "https://opendata.sgb.gov.br/geoserver/ows",
+    "camada": "p3m:vw_cprm_to_lito",
+    "coresOficiais": true
+   },
+   "ano": 2022,
+   "escala": "1:500.000",
+   "tags": [
+    "litologia",
+    "rocha",
+    "formação",
+    "litoestratigrafia",
+    "recursos minerais",
+    "GeoSGB",
+    "CPRM"
+   ],
+   "observacao": "Boa para o estado e para regiões. Para município, compare com a camada “Geologia”, do IBGE, feita em escala mais detalhada (1:250.000)."
   }
  ]
 }

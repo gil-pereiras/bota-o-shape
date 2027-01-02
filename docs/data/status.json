@@ -3,6 +3,10 @@
   "situacao": "ok",
   "data": "2027-01-01"
  },
+ "agua-disponivel": {
+  "situacao": "ok",
+  "data": "2027-01-02"
+ },
  "aldeias": {
   "situacao": "nao_testado",
   "data": "2026-12-30",
@@ -124,6 +128,14 @@
   "situacao": "ok",
   "data": "2027-01-01"
  },
+ "erodibilidade": {
+  "situacao": "ok",
+  "data": "2027-01-02"
+ },
+ "estacoes-hidro": {
+  "situacao": "ok",
+  "data": "2027-01-02"
+ },
  "falhas": {
   "situacao": "ok",
   "data": "2027-01-01"
@@ -155,6 +167,10 @@
  "geologia": {
   "situacao": "ok",
   "data": "2027-01-01"
+ },
+ "geologia-to": {
+  "situacao": "ok",
+  "data": "2027-01-02"
  },
  "geomorfologia": {
   "situacao": "ok",
@@ -210,6 +226,10 @@
  "municipios": {
   "situacao": "ok",
   "data": "2027-01-01"
+ },
+ "ocorrencias-minerais": {
+  "situacao": "ok",
+  "data": "2027-01-02"
  },
  "ottobacias": {
   "situacao": "ok",
