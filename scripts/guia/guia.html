@@ -57,6 +57,11 @@ td:first-child{font-weight:500}
 .duvida h3{margin:0 0 .8mm}
 .fala p{font-size:13pt;line-height:1.55}
 .cinza{color:#4d5f64}
+.camadas{columns:2;column-gap:8mm;list-style:none;padding:0;font-size:9.8pt;line-height:1.35}
+.camadas li{margin:0;padding:1mm 0;border-bottom:1px solid #e3e9ea}
+.camadas span{color:#4d5f64;font-size:8.8pt;white-space:nowrap}
+.tema{display:flex;justify-content:space-between;border-bottom:1.5px solid #1d5c38;padding-bottom:.8mm;color:#1d5c38}
+.grupo{break-inside:avoid}
 .ref{font-size:10pt;padding:3mm 4mm;border:1px solid #c9d3d6;border-radius:4px;overflow-wrap:anywhere}
 </style>
 </head>
@@ -204,8 +209,9 @@ td:first-child{font-weight:500}
 </section>
 
 <section id="s8">
-  <h2>Temas e instituições</h2>
-  <table><tr><th style="width:48mm">Tema</th><th style="width:20mm">Camadas</th><th>Exemplos</th></tr>{{TABELA_TEMAS}}</table>
+  <h2>Camadas e instituições</h2>
+  <p>Estas são as {{CAMADAS}} camadas do site em {{MES}}, na mesma ordem em que aparecem lá. Ao lado do nome está a sigla de quem publica o dado. A descrição, a escala e os avisos de cada uma ficam em “Sobre a camada”.</p>
+{{LISTA_CAMADAS}}
   <h3>Quem produz os dados</h3>
   <p>{{LISTA_FONTES}}</p>
 </section>
@@ -288,7 +294,7 @@ td:first-child{font-weight:500}
   <h2>Créditos e agradecimentos</h2>
   <p><strong>Ideia, escolhas e direção do projeto:</strong> Gil Pereira.</p>
   <p><strong>Desenvolvimento com inteligência artificial:</strong> a plataforma foi construída com a ajuda do Claude, assistente de inteligência artificial da Anthropic. Ele escreveu o código, ajudou a localizar e testar as bases de dados, desenhou o símbolo e redigiu os textos, inclusive os deste guia, a partir das decisões e correções do Gil.</p>
-  <p><strong>Dados:</strong> das instituições listadas em <a href="#s8">Temas e instituições</a>.</p>
+  <p><strong>Dados:</strong> das instituições listadas em <a href="#s8">Camadas e instituições</a>.</p>
   <p><strong>Ferramentas abertas:</strong> Leaflet (mapa), OpenStreetMap e seus colaboradores (fundo do mapa) e a fonte Barlow.</p>
   <p>Obrigado a todos que quiserem contribuir com melhorias: quem testa, avisa de um erro, sugere uma camada ou indica a plataforma a um colega. É assim que ela melhora.</p>
 </section>

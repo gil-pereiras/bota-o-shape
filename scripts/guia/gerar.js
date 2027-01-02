@@ -23,9 +23,10 @@ const site = 'https://gil-pereiras.github.io/bota-o-shape/';
     MES: new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' }),
     CAMADAS: cat.camadas.length, FONTES: usadas.length, TEMAS: cat.temas.length,
     KITS: cat.kits.map((k) => `<tr><td>${k.nome}</td><td>${k.camadas.map(nome).join('; ')}</td></tr>`).join(''),
-    TABELA_TEMAS: cat.temas.map((t) => {
+    LISTA_CAMADAS: cat.temas.map((t) => {
       const cs = cat.camadas.filter((c) => c.tema === t.id);
-      return `<tr><td>${t.nome}</td><td>${cs.length}</td><td>${cs.slice(0, 4).map((c) => c.nome).join('; ')}</td></tr>`;
+      const itens = cs.map((c) => `<li>${c.nome} <span>${cat.fontes[c.fonte].sigla}${c.suspensa ? ', fora do ar' : ''}</span></li>`);
+      return `<div class="grupo"><h3 class="tema">${t.nome}<span>${cs.length}</span></h3><ul class="camadas">${itens.join('')}</ul></div>`;
     }).join(''),
     LISTA_FONTES: usadas.map((f) => `${cat.fontes[f].nome} (${cat.fontes[f].sigla})`).sort((a, b) => a.localeCompare(b, 'pt-BR')).join('; ') + '.',
     REFERENCIA: ref, ANO: new Date().getFullYear(), ACESSO: ref.match(/Acesso em: (.*)\.$/)[1],
